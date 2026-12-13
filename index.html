@@ -51,11 +51,11 @@
     border-bottom: calc(var(--pt)*3) solid #C9A24A; box-shadow: 0 calc(var(--pt)*4) calc(var(--pt)*14) rgba(40,25,5,.35); }   /* the title band: the words sit on it, not on the parchment (Dan 12/13) */
   .card .scap { top: calc(var(--in)*.2); font-size: calc(var(--pt)*30); color: #FFD98A; }
   /* the Torah page's own toolbar, rising out of the main one while the page is up (Dan 12/13) */
-  #pageBar { position: absolute; left: calc(var(--in)*.12); bottom: calc(var(--in)*.12 + var(--pt)*56); display: flex; align-items: stretch; gap: calc(var(--pt)*3); z-index: 4;
+  #pageBar { position: absolute; left: var(--barR, calc(var(--in)*4)); bottom: calc(var(--in)*.12); display: flex; align-items: stretch; gap: calc(var(--pt)*3); z-index: 4;
     background: rgba(5,48,94,.86); border: 1px solid rgba(255,255,255,.3); border-radius: calc(var(--pt)*10); padding: calc(var(--pt)*4);
-    opacity: 0; transform: translateY(calc(var(--pt)*30)) scaleY(.6); transform-origin: bottom left; pointer-events: none; transition: opacity .35s, transform .45s cubic-bezier(.2,1.3,.4,1); }
+    opacity: 0; transform: translateX(calc(var(--pt)*-30)) scaleX(.6); transform-origin: left center; pointer-events: none; transition: opacity .35s, transform .45s cubic-bezier(.2,1.3,.4,1); }
   #pageBar.on { opacity: .55; transform: none; pointer-events: auto; } #pageBar.on:hover, #pageBar.on.wake { opacity: 1; }
-  #pageBar::after { content: ''; position: absolute; left: calc(var(--pt)*26); bottom: calc(var(--pt)*-9); border: calc(var(--pt)*8) solid transparent; border-bottom: 0; border-top-color: rgba(5,48,94,.86); }   /* it points down at the bar it came from */
+  #pageBar::after { content: ''; position: absolute; left: calc(var(--pt)*-9); top: 50%; margin-top: calc(var(--pt)*-8); border: calc(var(--pt)*8) solid transparent; border-left: 0; border-right-color: rgba(5,48,94,.86); }   /* it points back at the bar it came from (Dan 12/13: beside the main bar, to its right) */
   #pageBar .grp { display: flex; flex-direction: column; align-items: center; gap: calc(var(--pt)*2); }
   #pageBar .grp > i { font: 700 calc(var(--pt)*8.5)/1 Calibri, Carlito, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,217,138,.85); font-style: normal; }
   #pageBar .row { display: flex; gap: calc(var(--pt)*2); }
@@ -1565,11 +1565,12 @@ TP.go = (z, quick) => { TP.zoom = z; const to = TP.fit(z); if (quick || !TP.view
 TP.set = (k, v) => { TP[k] = v; TP.draw(); TP.marks(); };
 TP.marks = () => { $('pageBar').querySelectorAll('button').forEach(b => b.classList.toggle('act',
   b.dataset.zoom != null ? b.dataset.zoom === TP.zoom : b.dataset.rest != null ? +b.dataset.rest === TP.rest : b.dataset.color === TP.color)); };
-TP.show = on => { if (on === TP.on) return; TP.on = on; const b = $('pageBar'); b.classList.toggle('on', on);
+TP.place = () => { const r = $('bar').getBoundingClientRect(), st = stage.getBoundingClientRect(); if (r.width) stage.style.setProperty('--barR', (r.right - st.left + 12) + 'px'); };
+TP.show = on => { if (on === TP.on) return; TP.on = on; const b = $('pageBar'); TP.place(); b.classList.toggle('on', on);
   if (on) { TP.zoom = 'page'; TP.rest = 1; TP.color = ''; TP.go('page', true); b.classList.add('wake'); $('bar').classList.add('wake'); setTimeout(() => { b.classList.remove('wake'); $('bar').classList.remove('wake'); }, 6000); } };
 $('pageBar').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.zoom != null) TP.go(b.dataset.zoom); else if (b.dataset.rest != null) TP.set('rest', +b.dataset.rest); else TP.set('color', b.dataset.color); });
-addEventListener('resize', () => { if (TorahPage.rects.page) setTimeout(TP.size, 50); });
+addEventListener('resize', () => { if (TorahPage.rects.page) setTimeout(() => { TP.size(); TP.place(); }, 50); });
 function showSlide(id, sa) { TP.show(id === 'c-reading'); document.querySelectorAll('.slide').forEach(x => x.classList.toggle('on', x.id === id)); $('scrim').classList.toggle('on', !!id); stage.style.setProperty('--sa', sa == null ? .5 : sa);
   fitWords(id); }
 /* Words setting: which of the three is on the line (white); the others go above and below in gold */
