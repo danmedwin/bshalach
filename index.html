@@ -1018,15 +1018,18 @@ void main(){
   float toSun=max(dot(normalize(p-cameraPosition),uSunDir),0.);
   vC=uAmb*1.3+uSunCol*(max(uSunDir.y,0.)*.30+.10+.55*pow(toSun,5.));
   vR=vec2(aSeed.w*6.283,aSeed.z);
-  gl_Position=projectionMatrix*mv; }`,
+  gl_Position=projectionMatrix*mv;
+  /* mist at the foot of the walls: drawn as if half its size nearer the camera, so the wall face doesn't slice it
+     with a hard vertical line where the flat sprite goes into the water (Dan 12/13) */
+  if(aSeed.z>=.62){ vec4 nz=projectionMatrix*vec4(mv.xyz*max(1.-.5*sz/max(dist,.1),.2),1.); gl_Position.z=nz.z/nz.w*gl_Position.w; } }`,
     fragmentShader: `precision highp float; varying float vA; varying vec3 vC; varying vec2 vR; uniform float uTime;
 ${GL_NOISE}
 void main(){ vec2 q=gl_PointCoord-.5; float r=length(q); if(r>.5) discard;
   float c=cos(vR.x), s=sin(vR.x); vec2 w=mat2(c,-s,s,c)*q;
   float n=tnoise(w*4.+vR.y*20.+uTime*.2)*.6+tnoise(w*9.-vR.y*11.)*.4;
   float a=vR.y<.62 ? exp(-r*r*14.)*(.45+.55*smoothstep(.2,.8,n))*vA
-        : vR.y<.70 ? exp(-r*r*8.)*vA                                      // seam mist
-        : exp(-r*r*9.)*(.85+.15*n)*vA;                                    // mist: soft, no pattern
+        : vR.y<.70 ? exp(-r*r*8.)*vA*smoothstep(.5,.25,r)                 // seam mist (fades fully to the rim: no faint disc edge)
+        : exp(-r*r*9.)*(.85+.15*n)*vA*smoothstep(.5,.25,r);               // mist: soft, no pattern
   gl_FragColor=vec4(vC,a); }`
   });
   const pts = new T3.Points(g, sprayMat); pts.frustumCulled = false; pts.renderOrder = 5; scene.add(pts);
