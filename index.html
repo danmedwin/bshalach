@@ -193,6 +193,9 @@
       <button data-color="words" title="Key words: הים in blue, the Israelites walking through in brown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><text x="1.5" y="17" font-size="13" font-family="David Libre, serif" font-weight="700" fill="#6fa0ff" stroke="none">ים</text><path d="M14 18h8" stroke="#d98a4a" stroke-width="2.6"/></svg><span>Words</span></button>
       <button data-color="columns" title="The bricks: words on the left and right in blue, the middle in brown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16M12 4v16M19 4v16" stroke-width="3"/><path d="M12 4v16" stroke="#d98a4a" stroke-width="3"/><path d="M5 4v16M19 4v16" stroke="#6fa0ff" stroke-width="3"/></svg><span>Columns</span></button>
       <button data-color="areas" title="The bricks as areas: a wash of color over the words and the space around them"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="7" height="8" fill="#6fa0ff" stroke="none" opacity=".8"/><rect x="15" y="3" width="7" height="8" fill="#6fa0ff" stroke="none" opacity=".8"/><rect x="7" y="13" width="10" height="8" fill="#d98a4a" stroke="none" opacity=".8"/></svg><span>Areas</span></button>
+    </div></div><div class="sep"></div>
+    <div class="grp"><i>Playground</i><div class="row">
+      <button id="playLink" data-play="play.html" title="Open the animation playground in a new tab (waves, the sea parting, words becoming things)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Animate</span></button>
     </div></div>
   </div>
   <div id="barTab" title="Show the toolbar">›</div>
@@ -232,8 +235,9 @@ window.TORAH = {"prev": "ויאמר יהוה אל משה ואל אהרן באר�
    The page is 3840 x 2160 "page pixels". It is drawn fresh for every view, so it stays sharp at any zoom:
      TorahPage.build()                 lays it out (once the font is in)
      TorahPage.render(canvas, view, o) view = { x, y, s }: the page point at the screen's top left, and screen pixels per page pixel
-                                       o = { rest: 1 shown, .2 dimmed, 0 hidden; color: '' | 'words' | 'columns' | 'areas' }
-     TorahPage.rects                   page rectangles to zoom to: page, song, last */
+                                       o = { rest: 1 shown, .2 dimmed, 0 hidden; color: '' | 'words' | 'columns' | 'areas'; song: false leaves the Song out }
+     TorahPage.rects                   page rectangles to zoom to: page, song, last
+     TorahPage.layout                  every word's place (items), the font, the parchment: for torah-play.html */
 window.TorahPage = (() => {
   const Wt = 3840, Ht = 2160, NL = 42, BLUE = '#1f56b8', BROWN = '#9a4a12';
   const P = { items: [], washes: [], rules: [], bg: null, rects: {} };
@@ -329,7 +333,7 @@ window.TorahPage = (() => {
     c.font = P.font; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'top'; c.lineWidth = 1;
     const rest = o.rest == null ? 1 : o.rest, F = P.F;
     P.items.forEach(it => {
-      if (it.rest && rest <= 0) return;
+      if (it.rest && rest <= 0) return; if (!it.rest && o.song === false) return;   // (the playground draws the Song itself)
       const wl = P.F * 6 * it.sc; if (!vis(it.x - wl, it.x, it.y - F, it.y + F)) return;
       let ink = '#160e06';
       if (o.color === 'words' && it.key) ink = it.key === 'blue' ? BLUE : BROWN;
@@ -341,7 +345,7 @@ window.TorahPage = (() => {
     });
     c.globalAlpha = 1;
   }
-  return { build, render, get rects() { return P.rects; }, get counts() { return P.counts; }, W: Wt, H: Ht };
+  return { build, render, get layout() { return P; }, get rects() { return P.rects; }, get counts() { return P.counts; }, W: Wt, H: Ht };
 })();
 
 </script>
@@ -1569,6 +1573,7 @@ TP.place = () => { const r = $('bar').getBoundingClientRect(), st = stage.getBou
 TP.show = on => { if (on === TP.on) return; TP.on = on; const b = $('pageBar'); TP.place(); b.classList.toggle('on', on);
   if (on) { TP.zoom = 'page'; TP.rest = 1; TP.color = ''; TP.go('page', true); b.classList.add('wake'); $('bar').classList.add('wake'); setTimeout(() => { b.classList.remove('wake'); $('bar').classList.remove('wake'); }, 6000); } };
 $('pageBar').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'playLink') { open(b.dataset.play, '_blank'); return; }   // the playground: its own page, so nothing tried there touches the service (Dan 12/13)
   if (b.dataset.zoom != null) TP.go(b.dataset.zoom); else if (b.dataset.rest != null) TP.set('rest', +b.dataset.rest); else TP.set('color', b.dataset.color); });
 addEventListener('resize', () => { if (TorahPage.rects.page) setTimeout(() => { TP.size(); TP.place(); }, 50); });
 function showSlide(id, sa) { TP.show(id === 'c-reading'); document.querySelectorAll('.slide').forEach(x => x.classList.toggle('on', x.id === id)); $('scrim').classList.toggle('on', !!id); stage.style.setProperty('--sa', sa == null ? .5 : sa);
