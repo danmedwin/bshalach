@@ -81,7 +81,8 @@
   .credit { font-size: calc(var(--pt)*20); font-style: italic; bottom: calc(var(--in)*.3); }
   #menu { position: absolute; inset: 6%; display: none; grid-template-columns: repeat(3, 1fr); gap: calc(var(--pt)*10); align-content: center; z-index: 5;
           background: rgba(5,30,70,.92); padding: 3%; border-radius: calc(var(--pt)*16); box-sizing: border-box; }
-  #menu.on { display: grid; }
+  #menu.on { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); }
+  #menu .no { display: inline-block; min-width: 3.3em; font-weight: 700; color: #FFC843; } #menu .cur .no, #menu button:hover .no { color: #05305E; }
   #menu button { font: calc(var(--pt)*26) Calibri, Carlito, sans-serif; color: #fff; background: rgba(255,255,255,.12); border: 0;
                  border-radius: calc(var(--pt)*8); padding: .45em .7em; text-align: left; cursor: pointer; }
   #menu button:hover, #menu .cur { background: #FFC843; color: #05305E; }
@@ -1393,7 +1394,10 @@ function frame(ms) {
 function next() { const st = STEPS[step]; if (step < STEPS.length - 1) { const live = {}; KEYS.forEach(k => live[k] = s[k]); go(step + 1); KEYS.forEach(k => { if (from && dur) from[k] = live[k]; }); } }
 /* menu (M): jump to any part of the service */
 const menu = $('menu'), CONT = /^(Opening Reading [2-7]|Mi Shebeirach 2|Eitz Chayim 2|Mourner’s Kaddish [2-5])/;
-menu.innerHTML = STEPS.map((st, i) => CONT.test(st.n) ? '' : `<button data-i="${i}">${st.extra ? '<i>Extra time:</i> ' : ''}${st.n.replace(/ 1$/, '').replace(/: (.*)$/, ' <i>$1</i>')}</button>`).join('');
+/* step numbers beside the names, as on the counter: a part with several steps shows its range (Dan 12/13); the list reads down the columns */
+const lastOf = i => { let j = i; while (STEPS[j + 1] && CONT.test(STEPS[j + 1].n)) j++; return j; };
+const num = i => STEPS[i].extra || STEPS[i].close ? '' : '<b class="no">' + (i + 1) + (lastOf(i) > i ? '–' + (lastOf(i) + 1) : '') + '</b>';
+menu.innerHTML = STEPS.map((st, i) => CONT.test(st.n) ? '' : `<button data-i="${i}">${num(i)}${st.extra ? '<i>Extra time:</i> ' : ''}${st.n.replace(/ 1$/, '').replace(/: (.*)$/, ' <i>$1</i>')}</button>`).join('');
 function mark() { let c = null; menu.querySelectorAll('button').forEach(b => { b.classList.remove('cur'); if (+b.dataset.i <= step) c = b; }); c && c.classList.add('cur'); }
 function toggleMenu(on) { menu.classList.toggle('on', on == null ? !menu.classList.contains('on') : on); mark(); }
 menu.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (b) { const i = +b.dataset.i; toggleMenu(false); if (i === step) { go(i === 0 ? 1 : 0, true); } go(i, true); } else toggleMenu(false); });
