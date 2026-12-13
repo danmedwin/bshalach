@@ -90,6 +90,15 @@
                  border-radius: calc(var(--pt)*8); padding: .45em .7em; text-align: left; cursor: pointer; }
   #menu button:hover, #menu .cur { background: #FFC843; color: #05305E; }
   #menu i { opacity: .7; font-size: .75em; }
+  /* Overview (G), as in Mountain Tefillah: fly up over the whole world; a red marker for every view, gold for the one chosen */
+  #godBar { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--in)*.12); display: none; align-items: center; gap: .45em; z-index: 4;
+            background: rgba(5,48,94,.9); border: 1px solid rgba(255,255,255,.3); border-left: calc(var(--pt)*3) solid #FFC843; border-radius: calc(var(--pt)*10);
+            padding: calc(var(--pt)*6) calc(var(--pt)*10); font: calc(var(--pt)*15) Calibri, Carlito, sans-serif; color: #fff; white-space: nowrap; }
+  .god #godBar { display: flex; } .god .slide, .god #scrim, .god #dim, .god #leaf, .god #menu { display: none; } .god #where, .god #bar { display: none; } .god #stage { cursor: grab; }
+  #godBar span { opacity: .75; font-size: .85em; } #godName { min-width: 11em; text-align: center; color: #FFC843; }
+  #godBar button { font: inherit; font-weight: 600; color: #05305E; background: #fff; border: 0; border-radius: .45em; padding: .2em .7em; cursor: pointer; }
+  #godBar .nav { background: #FFC843; border-radius: 50%; width: 1.6em; height: 1.6em; padding: 0; font-size: 1.25em; line-height: 1; }
+  #godBar #godDone { background: transparent; color: #fff; font-size: 1.3em; padding: 0 .3em; }
 </style>
 </head>
 <body>
@@ -139,12 +148,14 @@
     <button id="tbMenu" title="Jump to any part of the service (M)"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="4" cy="5" r="1.7"/><rect x="8" y="3.8" width="13" height="2.4" rx="1.2"/><circle cx="4" cy="12" r="1.7"/><rect x="8" y="10.8" width="13" height="2.4" rx="1.2"/><circle cx="4" cy="19" r="1.7"/><rect x="8" y="17.8" width="13" height="2.4" rx="1.2"/></svg><span>Menu</span></button>
     <button id="tbBright" title="Brightness for a dim projector: 100%, 125%, 160%, 80% (B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5 V5 M12 19 V21.5 M2.5 12 H5 M19 12 H21.5 M5.3 5.3 L7 7 M17 17 L18.7 18.7 M5.3 18.7 L7 17 M17 7 L18.7 5.3"/></svg><span id="tbBrightN">100%</span></button>
     <button id="tbWords" title="Opening readings: transliteration or Hebrew on the line in white (W)"><svg viewBox="0 0 24 24" fill="currentColor"><text x="1" y="17" font-size="15" font-family="Calibri, Carlito, sans-serif" font-weight="700">A</text><text x="12" y="18" font-size="14" font-family="David Libre, serif" font-weight="700">א</text></svg><span id="tbWordsN">Translit</span></button>
+    <button id="tbGod" title="Overview: fly up and see the whole world (G)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 L17.5 9 L12 16 L6.5 9 Z"/><path d="M4 20 H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Look</span></button>
     <button id="tbClean" title="Tuck the toolbar into a small tab (H hides it and the counter completely)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12 C5 6.5 8.5 4.5 12 4.5 S19 6.5 22 12 C19 17.5 15.5 19.5 12 19.5 S5 17.5 2 12 Z"/><path d="M4 20 L20 4"/></svg><span>Hide</span></button>
     <button id="tbFull" title="Full screen on or off (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 V4 H9 M15 4 H20 V9 M20 15 V20 H15 M9 20 H4 V15"/></svg><span>Full</span></button>
     <button id="tbHide" title="Tuck the toolbar away"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
   </div>
   <div id="barTab" title="Show the toolbar">›</div>
   <div id="where"></div>
+  <div id="godBar"><button id="godPrev" class="nav" title="Previous view ( [ )">‹</button><b id="godName"></b><button id="godFwd" class="nav" title="Next view ( ] )">›</button><span>drag: orbit · wheel: zoom · WASD: move · click a marker</span><button id="godHome" title="The whole world (H)">Home</button><button id="godGo" title="Fly down to this view (Enter)">Go there</button><button id="godDone" title="Close (G or Esc)">×</button></div>
   <div id="menu"></div>
   <div id="fail"></div>
 </div>
@@ -1192,7 +1203,8 @@ W.ridgeEl = function (x, y, z, az) {                                      // how
   return best;
 };
 W.info = () => renderer.info.render;
-W._scene = () => scene;   // for testing
+W._scene = () => scene;   // for testing, and the overview's markers
+W.camera = () => camera;   // the overview picks its markers with it
 W.badShaders = () => (renderer.info.programs || []).filter(p => p.diagnostics && !p.diagnostics.runnable).map(p => p.name);   // for testing
 })();
 
@@ -1387,6 +1399,7 @@ function swayOff() { s.yaw = yaw0; s.pitch = p0; }
 function frame(ms) {
   requestAnimationFrame(frame);
   const t = ms / 1000 + tOff, dt = Math.min(.1, t - now || .016); now = t; fps = fps * .95 + (1 / Math.max(dt, .001)) * .05;
+  if (god) { if (snapA > 0) { snapA = 0; snap.style.opacity = 0; } dimA = 0; $('dim').style.opacity = 0; W.live.pop = 0; godFrame(dt); W.frame(s, now); return; }
   if (leadT && now >= leadT) {   // the look is done: keep a picture of it and dissolve to the step's own view
     leadT = 0; const st = STEPS[step]; swayOn(); W.frame(s, now); swayOff(); const c = stage.querySelector('canvas:not(#snap)'); snap.width = c.width; snap.height = c.height; sctx.drawImage(c, 0, 0); snapA = 1;
     pendingSnap = true; snapDur = 2.8; jumpTo = st.state; from = Object.assign({}, st.state); to = st.state; dur = 0; animT0 = now + .8; W.setStar(0); slideT = now + snapDur * TXT_IN; }
@@ -1423,12 +1436,14 @@ function toggleMenu(on) { menu.classList.toggle('on', on == null ? !menu.classLi
 menu.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (b) { const i = +b.dataset.i; toggleMenu(false); if (i === step) { go(i === 0 ? 1 : 0, true); } go(i, true); } else toggleMenu(false); });
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (god) { godKey(e); return; }
   const k = e.key;
   if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter') { next(); e.preventDefault(); }
   else if (k === 'ArrowLeft' || k === 'PageUp') { go(step - 1); e.preventDefault(); }
   else if (k === 'Home') go(0, true);
   else if (k === 'f' || k === 'F') toggleFull();
   else if (k === 'm' || k === 'M') toggleMenu();
+  else if (k === 'g' || k === 'G') setGod(true);
   else if (k === 'Escape') toggleMenu(false);
   else if (k === 'h' || k === 'H') document.body.classList.toggle('clean');
   else if (k === 'b' || k === 'B') nextBright();
@@ -1445,12 +1460,158 @@ function setBar(off) { barOff = off; stage.classList.toggle('barOff', off); try 
 setBar(barOff);
 $('bar').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'tbBack') go(step - 1); else if (b.id === 'tbNext') next(); else if (b.id === 'tbMenu') toggleMenu();
-  else if (b.id === 'tbBright') nextBright(); else if (b.id === 'tbWords') nextWords(); else if (b.id === 'tbClean') setBar(true); else if (b.id === 'tbFull') toggleFull(); else if (b.id === 'tbHide') setBar(true); });
+  else if (b.id === 'tbBright') nextBright(); else if (b.id === 'tbWords') nextWords(); else if (b.id === 'tbGod') setGod(true); else if (b.id === 'tbClean') setBar(true); else if (b.id === 'tbFull') toggleFull(); else if (b.id === 'tbHide') setBar(true); });
 $('barTab').addEventListener('click', e => { e.stopPropagation(); setBar(false); });
 document.addEventListener('fullscreenchange', () => $('tbFull').classList.toggle('act', !!document.fullscreenElement));
 const _tm = toggleMenu; toggleMenu = on => { _tm(on); $('tbMenu').classList.toggle('act', menu.classList.contains('on')); };
-stage.addEventListener('click', () => { if (menu.classList.contains('on')) toggleMenu(false); else next(); });
-window.BS = { skip(sec) { tOff += sec; snapA = Math.min(snapA, .001); }, go, STEPS, s, get step() { return step; }, get fps() { return fps; } };
+stage.addEventListener('click', () => { if (god) return; if (menu.classList.contains('on')) toggleMenu(false); else next(); });
+/* =====================================================================
+   Overview (G), as in Mountain Tefillah (Dan 12/13): fly up over the whole world. A red marker stands at every view, with a small
+   camera showing which way it looks. Pick one (click, or [ ]) and Go there flies down into it; G or Esc flies back to where we were.
+   ===================================================================== */
+const T3 = THREE, DEG = 180 / Math.PI;
+const GOD_HOME = { tx: 165, tz: 0, dist: 520, az: Math.PI / 2 + .35, el: .72 };   // the whole crossing: the camp on the left, the far shore on the right
+let god = null, godCam = null;                                   // godCam: where the overview was last looking from, kept while the page is open
+const godG = new T3.Group(); godG.visible = false; W._scene().add(godG);
+const G_RED = new T3.MeshBasicMaterial({ color: 0xe5202a, fog: false }), G_GOLD = new T3.MeshBasicMaterial({ color: 0xFFC843, fog: false }),
+  G_DARK = new T3.MeshBasicMaterial({ color: 0x15161c, fog: false }), G_RAY = new T3.MeshBasicMaterial({ color: 0xffffff, fog: false, transparent: true, opacity: .85 });
+const godRay = new T3.Raycaster(), godNdc = new T3.Vector2(), SKYK = KEYS.filter(k => !['x', 'y', 'z', 'yaw', 'pitch', 'fov'].includes(k));
+const ground = (x, z) => Math.max(H(x, z), 0);                   // land, or the sea's surface
+const sstep = (a, b, x) => ease((x - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k, lerpDeg = (a, b, k) => a + ((((b - a) % 360) + 540) % 360 - 180) * k;
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+const vname = i => STEPS[i].n.replace(/: (through the sea|sunrise)$/, '').replace(/ 1$/, '').replace(/: .*$/, '');
+const GOD_VIEWS = []; { const seen = new Map();                  // one marker for each place the service looks from
+  STEPS.forEach((st, i) => { const m = seen.get(st.v); if (m) { m.last = i; return; } const n = { v: st.v, step: i, last: i }; seen.set(st.v, n); GOD_VIEWS.push(n); });
+  GOD_VIEWS.forEach(m => { m.name = (m.step + 1) + (m.last > m.step ? '–' + (m.last + 1) : '') + '  ' + vname(m.step); }); }
+function godBuild() {
+  while (godG.children.length) godG.remove(godG.children[0]); god.list = [];
+  GOD_VIEWS.forEach((g, n) => {
+    const d = new T3.Mesh(new T3.OctahedronGeometry(1, 0), G_RED), stem = new T3.Mesh(new T3.CylinderGeometry(.09, .09, 1, 5), G_RED), c = new T3.Group();
+    const body = new T3.Mesh(new T3.BoxGeometry(1.2, .9, 1.6), G_DARK), lens = new T3.Mesh(new T3.ConeGeometry(.85, 1.2, 4), G_GOLD), ray = new T3.Mesh(new T3.CylinderGeometry(.07, .07, 10, 5), G_RAY);
+    lens.rotation.x = Math.PI / 2; lens.position.z = -1.3; ray.rotation.x = Math.PI / 2; ray.position.z = -6.6; c.rotation.order = 'YXZ'; c.add(body, lens, ray);
+    [d, stem, body, lens].forEach(o => { o.userData.i = n; }); godG.add(d, stem, c);
+    god.list.push(Object.assign({ d, stem, c, pose: { pos: new T3.Vector3(g.v.x, g.v.y, g.v.z), yaw: g.v.yaw, pitch: g.v.pitch, fov: g.v.fov } }, g));
+  });
+}
+function godSel(i) { if (!god) return; god.sel = i; const m = god.list[i]; $('godName').textContent = m ? m.name : 'Overview'; }
+function poseOf(o) { return { pos: new T3.Vector3(o.x, o.y, o.z), yaw: o.yaw, pitch: o.pitch, fov: o.fov }; }
+function godEye(g) {                                             // where the overview camera sits and looks for a given orbit
+  const ce = Math.cos(g.el), ty = ground(g.tx, g.tz), p = new T3.Vector3(g.tx + Math.cos(g.az) * ce * g.dist, ty + Math.sin(g.el) * g.dist, g.tz + Math.sin(g.az) * ce * g.dist);
+  p.y = Math.max(p.y, ground(p.x, p.z) + 4); const dx = g.tx - p.x, dy = ty - p.y, dz = g.tz - p.z;
+  return { pos: p, yaw: Math.atan2(dz, dx) * DEG, pitch: Math.atan2(dy, Math.hypot(dx, dz)) * DEG, fov: 50 };
+}
+// A swoop between the overview and a view: head for a point behind and above where the view stands, then dip and run in along the way it looks,
+// so the shot arrives straight ahead. back: the same path flown in reverse, pulling up and away. Paced by how much the view turns, as on the mountain.
+function godFlight(q, eye, back, sky1) {
+  const fwd = new T3.Vector3(Math.cos(q.yaw / DEG), 0, Math.sin(q.yaw / DEG)), p3 = q.pos.clone(), D = clampN(eye.pos.distanceTo(p3) * .24, 10, 60);
+  const p2 = p3.clone().addScaledVector(fwd, -D); p2.y += D * .34;
+  const p1 = eye.pos.clone().lerp(p2, .55); p1.y = lerp(eye.pos.y, p2.y, .3);
+  const sky0 = {}; SKYK.forEach(k => sky0[k] = s[k]);
+  const f = { t: 0, u: back ? 1 : 0, dur: 4.5, q, back, p0: eye.pos.clone(), p1, p2, p3, yaw0: eye.yaw, pitch0: eye.pitch, fov0: eye.fov, sky0, sky1: sky1 || sky0 };
+  const N = 160, len = [0], ang = [0], a = { pos: new T3.Vector3() }, b = { pos: new T3.Vector3() }; let L = 0, A = 0; flightAt(f, 0, a);
+  for (let i = 1; i <= N; i++) {
+    flightAt(f, i / N, b); const dl = b.pos.distanceTo(a.pos), dy = lerpDeg(a.yaw, b.yaw, 1) - a.yaw, da = Math.hypot(dy * Math.cos(b.pitch / DEG), b.pitch - a.pitch);
+    len.push(dl); ang.push(da); L += dl; A += da; a.pos.copy(b.pos); a.yaw = b.yaw; a.pitch = b.pitch;
+  }
+  f.tab = [0]; for (let i = 1; i <= N; i++) f.tab.push(f.tab[i - 1] + .22 * len[i] / (L || 1) + .78 * ang[i] / (A || 1));
+  return f;
+}
+function flightAt(f, u, o) {                                     // where the camera is and looks at point u (0 overview, 1 the view) of a flight
+  const q = f.q, a = 1 - u;
+  o.pos.set(0, 0, 0).addScaledVector(f.p0, a * a * a).addScaledVector(f.p1, 3 * a * a * u).addScaledVector(f.p2, 3 * a * u * u).addScaledVector(f.p3, u * u * u);
+  const tx = 3 * a * a * (f.p1.x - f.p0.x) + 6 * a * u * (f.p2.x - f.p1.x) + 3 * u * u * (f.p3.x - f.p2.x), ty = 3 * a * a * (f.p1.y - f.p0.y) + 6 * a * u * (f.p2.y - f.p1.y) + 3 * u * u * (f.p3.y - f.p2.y),
+    tz = 3 * a * a * (f.p1.z - f.p0.z) + 6 * a * u * (f.p2.z - f.p1.z) + 3 * u * u * (f.p3.z - f.p2.z);
+  o.pos.y = Math.max(o.pos.y, ground(o.pos.x, o.pos.z) + 1.2 + 10 * (1 - sstep(.7, 1, u)));   // never through the ground; the margin closes as we land
+  if (u >= 1) o.pos.copy(f.p3); else if (u <= 0) o.pos.copy(f.p0);
+  const wi = sstep(0, .3, u), wo = sstep(.72, 1, u), yawT = Math.atan2(tz, tx) * DEG, pitchT = clampN(Math.atan2(ty, Math.hypot(tx, tz)) * DEG, -66, 29);   // look where we are flying
+  o.yaw = lerpDeg(lerpDeg(f.yaw0, yawT, wi), q.yaw, wo); o.pitch = lerp(lerp(f.pitch0, pitchT, wi), q.pitch, wo); o.fov = lerp(f.fov0, q.fov, wo);
+}
+const flightNow = { pos: new T3.Vector3() };
+function setCam(o) { s.x = o.pos.x; s.y = o.pos.y; s.z = o.pos.z; s.yaw = o.yaw; s.pitch = o.pitch; s.fov = o.fov; }
+function godSky(u) {                                             // the light comes round to the chosen prayer's on the way down; high up, the haze thins so the far shore shows
+  const f = god.fly, k = f ? sstep(.35, 1, u) : 1, A = f ? f.sky0 : god.sky, B = f ? f.sky1 : god.sky;
+  SKYK.forEach(q => { s[q] = q === 'sunAz' || q === 'moonAz' ? lerpDeg(A[q], B[q], k) : lerp(A[q], B[q], k); });
+  const hi = sstep(15, 140, s.y - ground(s.x, s.z)); s.fog = lerp(s.fog, Math.min(s.fog, .00022), hi); s.shadow = lerp(s.shadow, 420, hi);
+}
+function setGod(on) {
+  if (on) { if (god) return; toggleMenu(false);
+    const resume = !(cutT || leadT);                              // a scene change under way: coming back lands at the start of the step it was going to
+    if (cutT) { step = cutI; cutT = 0; } if (leadT) { leadT = 0; W.setStar(0); } slideT = 0;
+    snapA = 0; snap.style.opacity = 0;
+    const from = { pos: new T3.Vector3(s.x, s.y, s.z), yaw: s.yaw, pitch: s.pitch, fov: s.fov }, leave = {}; KEYS.forEach(k => leave[k] = s[k]);
+    const near = { tx: s.x + Math.cos(s.yaw / DEG) * 25, tz: s.z + Math.sin(s.yaw / DEG) * 25, dist: 75, az: s.yaw / DEG + Math.PI, el: .5 };   // the first time: a little back and above this view
+    god = Object.assign({}, GOD_HOME, godCam || near, { sel: -1, drag: null, list: [], fly: null, from, leave, t0: now, sky: Object.assign({}, leave), resume });
+    godBuild(); godSel(GOD_VIEWS.findIndex(m => m.step <= step && m.last >= step));
+    god.fly = godFlight(from, godEye(god), true); if (god.dist < 200) god.fly.dur = 3;
+  } else { if (god) godCam = { tx: god.tx, tz: god.tz, dist: god.dist, az: god.az, el: god.el }; god = null; }
+  godG.visible = !!on; document.body.classList.toggle('god', !!on);
+}
+function godArrive(i) {                                          // landed in a view: that prayer starts there
+  const st = STEPS[i]; setGod(false); step = i; from = Object.assign({}, st.state); to = st.state; dur = 0; t0 = now; animT0 = now + .8; slideT = 0;
+  sceneFor(i); showSlide(st.slide, st.sa); label(); history.replaceState(null, '', '#' + (i + 1));
+}
+function godFrame(dt) {
+  const g = god;
+  if (g.fly) {
+    const f = g.fly; f.t = Math.min(1, f.t + dt / f.dur); const e = ease(f.t), want = f.back ? 1 - e : e, T = f.tab, N = T.length - 1;
+    let k = 1; while (k < N && T[k] < want) k++;
+    const u = f.t >= 1 ? (f.back ? 0 : 1) : clampN((k - 1 + (want - T[k - 1]) / ((T[k] - T[k - 1]) || 1)) / N, 0, 1);
+    flightAt(f, u, flightNow); setCam(flightNow); godSky(u); godG.visible = u < .4;   // the markers are only there from high up
+    if (f.t >= 1) { if (f.back) g.fly = null;
+      else if (f.m) godArrive(f.m.step);
+      else { const dtg = now - g.t0, L = g.leave, res = g.resume; setGod(false);   // back where we were: the prayer carries on from there
+        if (res) { t0 += dtg; animT0 += dtg; Object.assign(s, L); showSlide(STEPS[step].slide, STEPS[step].sa); } else godArrive(step); } }
+    return;
+  }
+  setCam(godEye(g)); godSky(1);
+  const cam = W.camera();
+  g.list.forEach((m, i) => {
+    const p = m.pose.pos, k = clampN(cam.position.distanceTo(p) / 90, .3, 10);
+    m.c.position.copy(p); m.c.rotation.set(m.pose.pitch / DEG, -m.pose.yaw / DEG - Math.PI / 2, 0); m.c.scale.setScalar(k);
+    m.d.material = m.stem.material = i === g.sel ? G_GOLD : G_RED; m.d.scale.set(k * 1.1, k * 1.7, k * 1.1); m.d.position.set(p.x, p.y + 6 * k, p.z); m.d.rotation.y = now * .9;
+    m.stem.scale.set(k, 4.3 * k, k); m.stem.position.set(p.x, p.y + 2.15 * k, p.z);
+  });
+}
+function godAim(e) { const r = stage.getBoundingClientRect(), cam = W.camera(); godNdc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); cam.updateMatrixWorld(); godRay.setFromCamera(godNdc, cam); }
+function godHit(e) { godAim(e); godG.updateMatrixWorld(true); const h = godRay.intersectObjects(godG.children, true).find(x => x.object.userData.i != null); return h ? h.object.userData.i : -1; }
+stage.addEventListener('mousedown', e => {
+  if (!god || e.target.closest('#godBar')) return; e.preventDefault(); if (god.fly) { godSkip(); return; }
+  const i = godHit(e); if (i >= 0) godSel(i); god.drag = { x: e.clientX, y: e.clientY };
+});
+addEventListener('mousemove', e => {
+  const d = god && god.drag; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  god.az += dx * .006; god.el = clampN(god.el + dy * .005, .08, 1.5); d.x = e.clientX; d.y = e.clientY;
+});
+addEventListener('mouseup', () => { if (god) god.drag = null; });
+stage.addEventListener('dblclick', e => { if (god && !god.fly && godHit(e) >= 0) godGo(); });
+stage.addEventListener('wheel', e => { if (!god) return; e.preventDefault(); god.dist = clampN(god.dist * (e.deltaY > 0 ? 1.1 : 1 / 1.1), 8, 1400); }, { passive: false });
+function godHome() { if (god && !god.fly) Object.assign(god, GOD_HOME); }
+function godClose() {                                            // fly back down into the shot we came from
+  if (!god) return; if (god.fly) return godSkip();
+  god.fly = godFlight(god.from, { pos: new T3.Vector3(s.x, s.y, s.z), yaw: s.yaw, pitch: s.pitch, fov: s.fov }, false, god.sky);
+}
+function godSkip() { if (god && god.fly) god.fly.t = 1; }       // a click or a key during a flight: straight to where it ends
+function godGo() {
+  const m = god && god.list[god.sel]; if (!m || god.fly) return;
+  god.fly = godFlight(m.pose, { pos: new T3.Vector3(s.x, s.y, s.z), yaw: s.yaw, pitch: s.pitch, fov: s.fov }, false, STEPS[m.step].state); god.fly.m = m;
+}
+function godNext(dir) { const g = god, n = g.list.length; godSel(((g.sel < 0 ? (dir > 0 ? -1 : 0) : g.sel) + dir + n) % n); const p = g.list[g.sel].pose.pos; g.tx = p.x; g.tz = p.z; g.dist = Math.min(g.dist, 70); }
+function godKey(e) {
+  if (god.fly) { godSkip(); e.preventDefault(); return; }
+  const g = god, k = e.key.length === 1 ? e.key.toLowerCase() : e.key, big = e.shiftKey ? 4 : 1, step_ = g.dist * .035 * big, fx = -Math.cos(g.az), fz = -Math.sin(g.az);
+  const pan = (f, r) => { g.tx += (fx * f - fz * r) * step_; g.tz += (fz * f + fx * r) * step_; };
+  if (k === 'w') pan(1, 0); else if (k === 's') pan(-1, 0); else if (k === 'd') pan(0, 1); else if (k === 'a') pan(0, -1);
+  else if (k === 'ArrowLeft') g.az += .05 * big; else if (k === 'ArrowRight') g.az -= .05 * big;
+  else if (k === 'ArrowUp') g.el = clampN(g.el + .04, .08, 1.5); else if (k === 'ArrowDown') g.el = clampN(g.el - .04, .08, 1.5);
+  else if (k === '+' || k === '=') g.dist = clampN(g.dist / 1.1, 8, 1400); else if (k === '-' || k === '_') g.dist = clampN(g.dist * 1.1, 8, 1400);
+  else if (k === ']' || k === 'Tab') godNext(1); else if (k === '[') godNext(-1);
+  else if (k === 'h') godHome(); else if (k === 'Enter' || k === ' ') godGo(); else if (k === 'Escape' || k === 'g') godClose(); else return;
+  e.preventDefault();
+}
+$('godBar').addEventListener('mousedown', e => e.stopPropagation());
+$('godBar').addEventListener('click', e => { e.stopPropagation(); const id = e.target.id;
+  if (id === 'godGo') godGo(); else if (id === 'godPrev') godNext(-1); else if (id === 'godFwd') godNext(1); else if (id === 'godHome') godHome(); else if (id === 'godDone') godClose(); });
+window.BS = { skip(sec) { tOff += sec; snapA = Math.min(snapA, .001); }, go, STEPS, s, get step() { return step; }, get fps() { return fps; }, god: { set: setGod, go: godGo, sel: godSel, next: godNext, close: godClose, home: godHome, get on() { return god; } } };
 from = Object.assign({}, STEPS[0].state);
 const h = parseInt(location.hash.slice(1), 10);
 setWords(words); showSlide(STEPS[0].slide, STEPS[0].sa); label(); W.setFarCamp(false);
