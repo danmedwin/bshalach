@@ -1285,11 +1285,11 @@ const STEPS = [
       s.x = V.tree.x + (P.x - V.tree.x) * k; s.z = V.tree.z + (P.z - V.tree.z) * k; s.y = V.tree.y + (L.y - V.tree.y) * k;
       s.yaw = Math.atan2(L.z - s.z, L.x - s.x) / D2R; s.pitch = Math.atan2(L.y - s.y, Math.hypot(L.x - s.x, L.z - s.z)) / D2R; s.fov = 42 - 8 * k; } },   // always aimed at the leaf, so it stays centred on the way in
   /* then turn from the leaf toward the sea (to the left: the sea lies east of the camp) and look in on the water, and only then dissolve to the shore (Dan 12/13) */
-  { n: 'Receiving the Torah', slide: ID.kimitziyon[0], v: V.shore, sky: DAY, cut: 1, lead: { dur: 7, anim: (t, s, f) => {   // back out of the branches and up a little, then turn to the sea and look in on the water
-      const n = W.TREE.n, kA = ease(t / 2.2), kB = ease((t - 1.0) / 4.0);
+  { n: 'Receiving the Torah', slide: ID.kimitziyon[0], v: V.shore, sky: DAY, cut: 1, lead: { dur: 7.5, anim: (t, s, f) => {   // turn to the sea while backing out of the branches, then push in low toward the water (Dan 12/13: the turn first, never sideways then turning)
+      const n = W.TREE.n, kA = ease(t / 3.0), kB = ease(t / 3.0);
       s.x = f.x + n.x * 3.2 * kA; s.z = f.z + n.z * 3.2 * kA; s.y = f.y + 1.4 * kA - 1.2 * kB;
       /* not up high: push in low down the open lane through the camp toward the water, about eye height over the sand (Dan 12/13) */
-      const kC = ease((t - 1.2) / 5.6); s.x += 125 * kC; s.z += (2 - s.z) * kC; s.y = Math.max(s.y - (H(f.x, f.z) - H(s.x, s.z)) * kC, H(s.x, s.z) + 1.8);
+      const kC = ease((t - 2.2) / 5.3); s.x += 125 * kC; s.z += (2 - s.z) * kC; s.y = Math.max(s.y - (H(f.x, f.z) - H(s.x, s.z)) * kC, H(s.x, s.z) + 1.8);
       const tx = W.SHORE + 120, tz = 0, ty = 0, yawS = Math.atan2(tz - s.z, tx - s.x) / D2R, pS = Math.atan2(ty - s.y, Math.hypot(tx - s.x, tz - s.z)) / D2R;
       const L = lineUp(s.x, s.y, s.z, yawS); s.yaw = f.yaw + (((yawS - f.yaw + 540) % 360) - 180) * kB; s.pitch = f.pitch + (L.pitch - f.pitch) * kB; s.fov = f.fov + (L.fov - f.fov) * kB;
       ['sunAz', 'sunEl', 'moonAz', 'moonEl', 'cloud', 'fog', 'exposure', 'shadow'].forEach(q => { s[q] = f[q] + (DAY[q] - f[q]) * kB; });   // the light comes round to the shore's day (the low sun sat right over the water: a white glare)
