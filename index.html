@@ -1417,7 +1417,7 @@ const menu = $('menu'), CONT = /^(Opening Reading [2-7]|Mi Shebeirach 2|Eitz Cha
 /* step numbers beside the names, as on the counter: a part with several steps shows its range (Dan 12/13); the list reads down the columns */
 const lastOf = i => { let j = i; while (STEPS[j + 1] && CONT.test(STEPS[j + 1].n)) j++; return j; };
 const num = i => '<b class="no">' + (i + 1) + (lastOf(i) > i ? '–' + (lastOf(i) + 1) : '') + '</b>';
-menu.innerHTML = STEPS.map((st, i) => CONT.test(st.n) ? '' : `<button data-i="${i}">${num(i)}${st.extra ? '<i>Extra time:</i> ' : ''}${st.n.replace(/: through the sea$/, '').replace(/ 1$/, '').replace(/: (.*)$/, ' <i>$1</i>')}</button>`).join('');
+menu.innerHTML = STEPS.map((st, i) => CONT.test(st.n) ? '' : `<button data-i="${i}">${num(i)}${st.n.replace(/: (through the sea|sunrise)$/, '').replace(/ 1$/, '').replace(/: (.*)$/, ' <i>$1</i>')}</button>`).join('');
 function mark() { let c = null; menu.querySelectorAll('button').forEach(b => { b.classList.remove('cur'); if (+b.dataset.i <= step) c = b; }); c && c.classList.add('cur'); }
 function toggleMenu(on) { menu.classList.toggle('on', on == null ? !menu.classList.contains('on') : on); mark(); }
 menu.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (b) { const i = +b.dataset.i; toggleMenu(false); if (i === step) { go(i === 0 ? 1 : 0, true); } go(i, true); } else toggleMenu(false); });
