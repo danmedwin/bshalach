@@ -1337,6 +1337,11 @@ const CROSSED = STEPS.findIndex(st => st.n.startsWith('Mourner'));   // the far 
 const s = Object.assign({ fade: 1 }, STEPS[0].state);
 let tOff = 0;
 let pendingSnap = false, snapA = 0, snapDur = 1, jumpTo = null;
+/* a change of scene going forward (e.g. into Mourner's Kaddish): the words fade out, THEN the scene dissolves, THEN the new words fade in (Dan 12/13) */
+let cutT = 0, cutI = 0, slideT = 0; const TXT_OUT = .9, TXT_IN = .75;   // seconds; TXT_IN = share of the dissolve before the new words come
+function snapNow() { swayOn(); W.frame(s, now); swayOff(); const c = stage.querySelector('canvas:not(#snap)'); snap.width = c.width; snap.height = c.height; sctx.drawImage(c, 0, 0); snapA = 1; }
+function sceneFor(i) { const st = STEPS[i]; if (!st.anim || st.n !== 'Rock Counting') W.setStones(i > 8 ? 3 : 0);
+  W.setFarCamp(i >= CROSSED); W.setStar(st.n === 'Keter Shem Tov' ? 1 : 0); if (st.n !== 'Keter Shem Tov') $('leaf').classList.remove('show'); }
 let leadT = 0, leadT0 = 0, leadFrom = null, step = 0, from = null, to = STEPS[0].state, t0 = 0, dur = 0, animT0 = 0, now = 0, fps = 60, showFps = false;
 const snap = $('snap'), sctx = snap.getContext('2d');
 function showSlide(id, sa) { document.querySelectorAll('.slide').forEach(x => x.classList.toggle('on', x.id === id)); $('scrim').classList.toggle('on', !!id); stage.style.setProperty('--sa', sa == null ? .5 : sa);
@@ -1356,7 +1361,10 @@ function label() { $('where').textContent = (STEPS[step].extra ? 'Extra time' : 
 function go(i, quick) {
   i = Math.max(0, Math.min(STEPS.length - 1, i)); if (i === step && from !== null) return;
   const st = STEPS[i], back = i < step, leadIn = st.lead && !quick && i === step + 1, jump = !leadIn && (quick || back || st.cut || Math.abs(i - step) > 1 || (STEPS[step].cut && back));
-  leadT = 0;
+  leadT = 0; cutT = 0; slideT = 0;
+  if (jump && !quick && !back && from !== null) {   // words out first; the frame loop does the rest
+    cutI = i; cutT = now + TXT_OUT; showSlide(null, STEPS[step].sa); return;   // the old scene keeps going meanwhile
+  }
   if (leadIn) {   // turn and look before the cut: the camera moves from where it is now, the slide waits until the dissolve
     const f = {}; KEYS.forEach(k => f[k] = s[k]);
     from = f; to = f; dur = 0; leadFrom = f; leadT0 = now; step = i; t0 = now; animT0 = now + st.lead.dur; leadT = now + st.lead.dur;
@@ -1366,8 +1374,7 @@ function go(i, quick) {
     pendingSnap = true; snapDur = quick ? .7 : 2.8; jumpTo = st.state; from = Object.assign({}, st.state); dur = 0;   // dissolve: the frame loop keeps a picture of the old view and fades it away
   } else { from = {}; KEYS.forEach(k => from[k] = s[k]); dur = st.dur || 1.2; }
   to = st.state; step = i; t0 = now; animT0 = now + (jump ? .8 : dur * .5);
-  if (!st.anim || st.n !== 'Rock Counting') W.setStones(i > 8 ? 3 : 0);
-  W.setFarCamp(i >= CROSSED); W.setStar(st.n === 'Keter Shem Tov' ? 1 : 0); if (st.n !== 'Keter Shem Tov') $('leaf').classList.remove('show');
+  sceneFor(i);
   showSlide(st.slide, st.sa); label(); history.replaceState(null, '', '#' + (i + 1));
 }
 let yaw0 = 0, p0 = 0;   // the camera's slow breathing sway
@@ -1378,7 +1385,11 @@ function frame(ms) {
   const t = ms / 1000 + tOff, dt = Math.min(.1, t - now || .016); now = t; fps = fps * .95 + (1 / Math.max(dt, .001)) * .05;
   if (leadT && now >= leadT) {   // the look is done: keep a picture of it and dissolve to the step's own view
     leadT = 0; const st = STEPS[step]; swayOn(); W.frame(s, now); swayOff(); const c = stage.querySelector('canvas:not(#snap)'); snap.width = c.width; snap.height = c.height; sctx.drawImage(c, 0, 0); snapA = 1;
-    pendingSnap = true; snapDur = 2.8; jumpTo = st.state; from = Object.assign({}, st.state); to = st.state; dur = 0; animT0 = now + .8; W.setStar(0); showSlide(st.slide, st.sa); }
+    pendingSnap = true; snapDur = 2.8; jumpTo = st.state; from = Object.assign({}, st.state); to = st.state; dur = 0; animT0 = now + .8; W.setStar(0); slideT = now + snapDur * TXT_IN; }
+  if (cutT && now >= cutT) {   // the words have gone: keep a picture of the old scene and dissolve to the new one
+    cutT = 0; snapNow(); step = cutI; const st = STEPS[step]; sceneFor(step); label(); history.replaceState(null, '', '#' + (step + 1));
+    pendingSnap = true; snapDur = 2.8; jumpTo = st.state; from = Object.assign({}, st.state); to = st.state; dur = 0; t0 = now; animT0 = now + .8; slideT = now + snapDur * TXT_IN; }
+  if (slideT && now >= slideT) { slideT = 0; showSlide(STEPS[step].slide, STEPS[step].sa); }
   if (pendingSnap) { pendingSnap = false; Object.assign(s, jumpTo); }   // the picture of the old view was kept in go(), exactly as it was on screen
   if (snapA > 0) { snapA = Math.max(0, snapA - dt / snapDur); snap.style.opacity = ease(snapA); }
   const st = STEPS[step], k = dur ? ease((now - t0) / dur) : 1;
