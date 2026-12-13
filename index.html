@@ -238,7 +238,7 @@ window.TorahPage = (() => {
   const Wt = 3840, Ht = 2160, NL = 42, BLUE = '#1f56b8', BROWN = '#9a4a12';
   const P = { items: [], washes: [], rules: [], bg: null, rects: {} };
   function build() {
-    const T = window.TORAH, MT = Math.round(Ht * .112), LP = (Ht * .964 - MT) / NL, F = Math.round(LP * .68);   // room at the top for the title band
+    const T = window.TORAH, MT = Math.round(Ht * .15), LP = (Ht * .966 - MT) / NL, F = Math.round(LP * .68);   // room at the top for the title band, and blank parchment under it (Dan 12/13)
     const m = document.createElement('canvas').getContext('2d');
     const font = F + 'px "Stam Ashkenaz CLM", "SBL Hebrew", "Times New Roman", serif';
     m.font = font; const wd = s => m.measureText(s).width, SP = wd(' ') * 1.15, GAP9 = wd('אאאאאאאאא');   // a closed break: a gap of nine letters
@@ -323,7 +323,9 @@ window.TorahPage = (() => {
     const vis = (x1, x2, y1, y2) => x2 > view.x && x1 < view.x + cv.width / view.s && y2 > view.y && y1 < view.y + cv.height / view.s;
     c.strokeStyle = 'rgba(110,80,45,.10)'; c.lineWidth = 1.5; c.beginPath();
     P.rules.forEach(r => { c.moveTo(r[0], r[1] + .5); c.lineTo(r[2], r[3] + .5); }); c.stroke();
-    if (o.color === 'areas') { P.washes.forEach(w => { if (vis(w.x1, w.x2, w.y1, w.y2)) { c.globalAlpha = w.c === BROWN ? .34 : .24; c.fillStyle = w.c; c.fillRect(w.x1, w.y1, w.x2 - w.x1, w.y2 - w.y1); } }); c.globalAlpha = 1; }
+    if (o.color === 'areas') { P.washes.forEach(w => { if (vis(w.x1, w.x2, w.y1, w.y2)) {   // each brick a rounded block of color (Dan 12/13: rounded rectangles, not waves)
+      const y1 = w.y1 + 4, y2 = w.y2 - 4, r = Math.min(18, (y2 - y1) / 2); c.globalAlpha = w.c === BROWN ? .34 : .24; c.fillStyle = w.c;
+      c.beginPath(); c.moveTo(w.x1 + r, y1); c.arcTo(w.x2, y1, w.x2, y2, r); c.arcTo(w.x2, y2, w.x1, y2, r); c.arcTo(w.x1, y2, w.x1, y1, r); c.arcTo(w.x1, y1, w.x2, y1, r); c.closePath(); c.fill(); } }); c.globalAlpha = 1; }
     c.font = P.font; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'top'; c.lineWidth = 1;
     const rest = o.rest == null ? 1 : o.rest, F = P.F;
     P.items.forEach(it => {
