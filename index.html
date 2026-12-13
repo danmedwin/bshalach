@@ -44,8 +44,10 @@
   .card .peace { top: calc(var(--in)*7.75); font-size: calc(var(--pt)*34); letter-spacing: .06em; color: #FFD98A; }
   .card .date { left: calc(var(--in)*.45); bottom: calc(var(--in)*.7);   /* clear of the toolbar */ font-size: calc(var(--pt)*30); line-height: 1.25; color: #CFE6F2; }
   .card .mid { top: calc(var(--in)*4.75); font-size: calc(var(--pt)*60); font-weight: 700; }
-  .card .scap { bottom: calc(var(--in)*.62); font-size: calc(var(--pt)*34); line-height: 1.25; text-shadow: 0 0 calc(var(--pt)*10) rgba(0,0,0,.85), 0 calc(var(--pt)*2) calc(var(--pt)*4) rgba(0,0,0,.7); }
-  .card .scap span { font-size: calc(var(--pt)*28); color: #FFD98A; }
+  /* the Torah page fills the screen; the words on it are in ink (Dan 12/13) */
+  #c-reading { color: #3a2612; text-shadow: none; transition: opacity 1.6s ease; }
+  #torahPage { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .card .scap { top: calc(var(--in)*.16); font-size: calc(var(--pt)*28); color: #5a3d1e; }
   .card .quiet { top: calc(var(--in)*6.15); font-size: calc(var(--pt)*36); }
   .card .who { left: calc(var(--in)*.45); top: calc(var(--in)*1.0); font-size: calc(var(--pt)*40); }
   #c-kst img.leaf { opacity: 0; transition: opacity 1.4s ease; } #c-kst img.leaf.show { opacity: 1; }
@@ -122,8 +124,9 @@
     <img class="leaf" id="leaf" alt="A Keter Shem Tov leaf: a pink five-petal flower with a handwritten teaching">
   </div>
   <div class="slide card" id="c-reading">
+    <canvas id="torahPage" aria-label="A Torah scroll open to the Song of the Sea, written like a brick wall"></canvas>
     <div class="box h-he he">קְרִיאַת הַתּוֹרָה</div><div class="box h-en"><b>Torah Reading</b></div>
-    <div class="box c scap">Parashat B’shalach · Exodus 13:17–17:16<br><span>In the middle: the Song of the Sea, written like a brick wall</span></div>
+    <div class="box c scap">Parashat B’shalach · in the middle, the Song of the Sea</div>
   </div>
   <div class="slide card" id="c-dvar">
     <div class="box h-he he">דְּבַר תּוֹרָה</div><div class="box h-en"><b>D’var Torah</b></div>
@@ -181,7 +184,83 @@ window.TREE_SHAPE = {"w":1399,"h":1393,"s":[[[707.0,1393.0,696.0,1389.0,693.0,13
 </script>
 <script>/* art/torah-text.js */
 /* made by make_torah.py: Exodus 14-16 as written in the scroll (see there) */
-window.TORAH = {"prev": "וידבר יהוה אל משה לאמר דבר אל בני ישראל וישבו ויחנו לפני פי החירת בין מגדל ובין הים לפני בעל צפן נכחו תחנו על הים ואמר פרעה לבני ישראל נבכים הם בארץ סגר עליהם המדבר וחזקתי את לב פרעה ורדף אחריהם ואכבדה בפרעה ובכל חילו וידעו מצרים כי אני יהוה ויעשו כן ויגד למלך מצרים כי ברח העם ויהפך לבב פרעה ועבדיו אל העם ויאמרו מה זאת עשינו כי שלחנו את ישראל מעבדנו ויאסר את רכבו ואת עמו לקח עמו ויקח שש מאות רכב בחור וכל רכב מצרים ושלשם על כלו ויחזק יהוה את לב פרעה מלך מצרים וירדף אחרי בני ישראל ובני ישראל יצאים ביד רמה וירדפו מצרים אחריהם וישיגו אותם חנים על הים כל סוס רכב פרעה ופרשיו וחילו על פי החירת לפני בעל צפן ופרעה הקריב וישאו בני ישראל את עיניהם והנה מצרים נסע אחריהם וייראו מאד ויצעקו בני ישראל אל יהוה ויאמרו אל משה המבלי אין קברים במצרים לקחתנו למות במדבר מה זאת עשית לנו להוציאנו ממצרים הלא זה הדבר אשר דברנו אליך במצרים לאמר חדל ממנו ונעבדה את מצרים כי טוב לנו עבד את מצרים ממתנו במדבר ויאמר משה אל העם אל תיראו התיצבו וראו את ישועת יהוה אשר יעשה לכם היום כי אשר ראיתם את מצרים היום לא תספו לראתם עוד עד עולם יהוה ילחם לכם ואתם תחרשון |P| ויאמר יהוה אל משה מה תצעק אלי דבר אל בני ישראל ויסעו ואתה הרם את מטך ונטה את ידך על הים ובקעהו ויבאו בני ישראל בתוך הים ביבשה ואני הנני מחזק את לב מצרים ויבאו אחריהם ואכבדה בפרעה ובכל חילו ברכבו ובפרשיו וידעו מצרים כי אני יהוה בהכבדי בפרעה ברכבו ובפרשיו ויסע מלאך האלהים ההלך לפני מחנה ישראל וילך מאחריהם ויסע עמוד הענן מפניהם ויעמד מאחריהם ויבא בין מחנה מצרים ובין מחנה ישראל ויהי הענן והחשך ויאר את הלילה ולא קרב זה אל זה כל הלילה ויט משה את ידו על הים ויולך יהוה את הים ברוח קדים עזה כל הלילה וישם את הים לחרבה ויבקעו המים ויבאו בני ישראל בתוך הים ביבשה והמים להם חומה מימינם ומשמאלם וירדפו מצרים ויבאו אחריהם כל סוס פרעה רכבו ופרשיו אל תוך הים ויהי באשמרת הבקר וישקף יהוה אל מחנה מצרים בעמוד אש וענן ויהם את מחנה מצרים ויסר את אפן מרכבתיו וינהגהו בכבדת ויאמר מצרים אנוסה מפני ישראל כי יהוה נלחם להם במצרים |P| ויאמר יהוה אל משה נטה את ידך על הים וישבו המים על מצרים על רכבו ועל פרשיו ויט משה את ידו על הים וישב הים לפנות בקר לאיתנו ומצרים נסים לקראתו וינער יהוה את מצרים בתוך הים וישבו המים ויכסו את הרכב ואת הפרשים לכל חיל פרעה", "pre": "הבאים אחריהם בים לא נשאר בהם עד אחד ובני ישראל הלכו ביבשה בתוך הים והמים להם חמה מימינם ומשמאלם ויושע יהוה ביום ההוא את ישראל מיד מצרים וירא ישראל את מצרים מת על שפת הים וירא ישראל את היד הגדלה אשר עשה יהוה במצרים וייראו העם את יהוה ויאמינו ביהוה ובמשה עבדו", "song": [["אז ישיר משה ובני ישראל את השירה הזאת ליהוה ויאמרו"], ["לאמר", "אשירה ליהוה כי גאה גאה", "סוס"], ["ורכבו רמה בים", "עזי וזמרת יה ויהי לי"], ["לישועה", "זה אלי ואנוהו", "אלהי"], ["אבי וארממנהו", "יהוה איש מלחמה יהוה"], ["שמו", "מרכבת פרעה וחילו ירה בים", "ומבחר"], ["שלשיו טבעו בים סוף", "תהמת יכסימו ירדו במצולת כמו"], ["אבן", "ימינך יהוה נאדרי בכח", "ימינך"], ["יהוה תרעץ אויב", "וברב גאונך תהרס"], ["קמיך", "תשלח חרנך יאכלמו כקש", "וברוח"], ["אפיך נערמו מים", "נצבו כמו נד"], ["נזלים", "קפאו תהמת בלב ים", "אמר"], ["אויב ארדף אשיג", "אחלק שלל תמלאמו"], ["נפשי", "אריק חרבי תורישמו ידי", "נשפת"], ["ברוחך כסמו ים", "צללו כעופרת במים"], ["אדירים", "מי כמכה באלם יהוה", "מי"], ["כמכה נאדר בקדש", "נורא תהלת עשה"], ["פלא", "נטית ימינך תבלעמו ארץ", "נחית"], ["בחסדך עם זו גאלת", "נהלת בעזך אל נוה"], ["קדשך", "שמעו עמים ירגזון", "חיל"], ["אחז ישבי פלשת", "אז נבהלו אלופי"], ["אדום", "אילי מואב יאחזמו רעד", "נמגו"], ["כל ישבי כנען", "תפל עליהם אימתה"], ["ופחד", "בגדל זרועך ידמו כאבן", "עד"], ["יעבר עמך יהוה", "עד יעבר עם זו"], ["קנית", "תבאמו ותטעמו בהר נחלתך", "מכון"], ["לשבתך פעלת יהוה", "מקדש אדני כוננו"], ["ידיך", "יהוה ימלך לעלם ועד", "כי"], ["בא סוס פרעה ברכבו ובפרשיו בים", "וישב יהוה עלהם"], ["את מי הים", "ובני ישראל הלכו ביבשה בתוך הים"]], "post": "ותקח מרים הנביאה אחות אהרן את התף בידה ותצאן כל הנשים אחריה בתפים ובמחלת ותען להם מרים שירו ליהוה כי גאה גאה סוס ורכבו רמה בים |S| ויסע משה את ישראל מים סוף ויצאו אל מדבר שור וילכו שלשת ימים במדבר ולא מצאו מים ויבאו מרתה ולא יכלו לשתת מים ממרה כי מרים הם על כן קרא שמה מרה וילנו העם על משה לאמר מה נשתה ויצעק אל יהוה ויורהו יהוה עץ וישלך אל המים וימתקו המים שם שם לו חק ומשפט ושם נסהו ויאמר אם שמוע תשמע לקול יהוה אלהיך והישר בעיניו תעשה והאזנת למצותיו ושמרת כל חקיו כל המחלה אשר שמתי במצרים לא אשים עליך כי אני יהוה רפאך |S| ויבאו אילמה ושם שתים עשרה עינת מים ושבעים תמרים ויחנו שם על המים ויסעו מאילם ויבאו כל עדת בני ישראל אל מדבר סין אשר בין אילם ובין סיני בחמשה עשר יום לחדש השני לצאתם מארץ מצרים וילינו וילונו כל עדת בני ישראל על משה ועל אהרן במדבר ויאמרו אלהם בני ישראל מי יתן מותנו ביד יהוה בארץ מצרים בשבתנו על סיר הבשר באכלנו לחם לשבע כי הוצאתם אתנו אל המדבר הזה להמית את כל הקהל הזה ברעב |S| ויאמר יהוה אל משה הנני ממטיר לכם לחם מן השמים ויצא העם ולקטו דבר יום ביומו למען אנסנו הילך בתורתי אם לא והיה ביום הששי והכינו את אשר יביאו והיה משנה על אשר ילקטו יום יום ויאמר משה ואהרן אל כל בני ישראל ערב וידעתם כי יהוה הוציא אתכם מארץ מצרים ובקר וראיתם את כבוד יהוה בשמעו את תלנתיכם על יהוה ונחנו מה כי תלונו תלינו עלינו ויאמר משה בתת יהוה לכם בערב בשר לאכל ולחם בבקר לשבע בשמע יהוה את תלנתיכם אשר אתם מלינם עליו ונחנו מה לא עלינו תלנתיכם כי על יהוה ויאמר משה אל אהרן אמר אל כל עדת בני ישראל קרבו לפני יהוה כי שמע את תלנתיכם ויהי כדבר אהרן אל כל עדת בני ישראל ויפנו אל המדבר והנה כבוד יהוה נראה בענן |P| וידבר יהוה אל משה לאמר שמעתי את תלונת בני ישראל דבר אלהם לאמר בין הערבים תאכלו בשר ובבקר תשבעו לחם וידעתם כי אני יהוה אלהיכם ויהי בערב ותעל השלו ותכס את המחנה ובבקר היתה שכבת הטל סביב למחנה ותעל שכבת הטל והנה על פני המדבר דק מחספס דק ככפר על הארץ ויראו בני ישראל ויאמרו איש אל אחיו מן הוא כי לא ידעו מה הוא ויאמר משה אלהם הוא הלחם אשר נתן יהוה לכם לאכלה זה הדבר אשר צוה יהוה לקטו ממנו איש לפי אכלו עמר לגלגלת מספר נפשתיכם איש לאשר באהלו תקחו ויעשו כן בני ישראל וילקטו המרבה והממעיט וימדו בעמר ולא העדיף המרבה והממעיט לא החסיר איש לפי אכלו לקטו ויאמר משה אלהם איש אל יותר ממנו עד בקר ולא שמעו אל משה ויותרו אנשים ממנו עד בקר וירם תולעים ויבאש ויקצף עלהם משה וילקטו אתו בבקר בבקר איש כפי אכלו וחם השמש ונמס ויהי ביום הששי לקטו לחם משנה שני העמר לאחד ויבאו כל נשיאי העדה ויגידו למשה ויאמר אלהם הוא אשר דבר יהוה שבתון שבת קדש ליהוה מחר את אשר תאפו אפו ואת אשר תבשלו בשלו ואת כל העדף הניחו לכם למשמרת עד הבקר ויניחו אתו עד הבקר כאשר צוה משה ולא הבאיש ורמה לא היתה בו ויאמר משה אכלהו היום כי שבת היום ליהוה היום לא תמצאהו בשדה ששת ימים תלקטהו וביום השביעי שבת לא יהיה בו ויהי ביום השביעי יצאו מן העם ללקט ולא מצאו |S| ויאמר יהוה אל משה עד אנה מאנתם לשמר מצותי ותורתי ראו כי יהוה נתן לכם השבת על כן הוא נתן לכם ביום הששי לחם יומים שבו איש תחתיו אל יצא איש ממקמו ביום השביעי וישבתו העם ביום השבעי ויקראו בית ישראל את שמו מן והוא כזרע גד לבן וטעמו כצפיחת בדבש ויאמר משה זה הדבר אשר צוה יהוה מלא העמר ממנו למשמרת לדרתיכם למען יראו את הלחם אשר האכלתי אתכם במדבר בהוציאי אתכם מארץ מצרים ויאמר משה אל אהרן קח צנצנת אחת ותן שמה מלא העמר מן והנח אתו לפני יהוה למשמרת לדרתיכם כאשר צוה יהוה אל משה ויניחהו אהרן לפני העדת למשמרת ובני ישראל אכלו את המן ארבעים שנה עד באם אל ארץ נושבת את המן אכלו עד באם אל קצה ארץ כנען והעמר עשרית האיפה הוא |P|"};
+window.TORAH = {"prev": "וידבר יהוה אל משה לאמר קדש לי כל בכור פטר כל רחם בבני ישראל באדם ובבהמה לי הוא ויאמר משה אל העם זכור את היום הזה אשר יצאתם ממצרים מבית עבדים כי בחזק יד הוציא יהוה אתכם מזה ולא יאכל חמץ היום אתם יצאים בחדש האביב והיה כי יביאך יהוה אל ארץ הכנעני והחתי והאמרי והחוי והיבוסי אשר נשבע לאבתיך לתת לך ארץ זבת חלב ודבש ועבדת את העבדה הזאת בחדש הזה שבעת ימים תאכל מצת וביום השביעי חג ליהוה מצות יאכל את שבעת הימים ולא יראה לך חמץ ולא יראה לך שאר בכל גבלך והגדת לבנך ביום ההוא לאמר בעבור זה עשה יהוה לי בצאתי ממצרים והיה לך לאות על ידך ולזכרון בין עיניך למען תהיה תורת יהוה בפיך כי ביד חזקה הוצאך יהוה ממצרים ושמרת את החקה הזאת למועדה מימים ימימה |P| והיה כי יבאך יהוה אל ארץ הכנעני כאשר נשבע לך ולאבתיך ונתנה לך והעברת כל פטר רחם ליהוה וכל פטר שגר בהמה אשר יהיה לך הזכרים ליהוה וכל פטר חמר תפדה בשה ואם לא תפדה וערפתו וכל בכור אדם בבניך תפדה והיה כי ישאלך בנך מחר לאמר מה זאת ואמרת אליו בחזק יד הוציאנו יהוה ממצרים מבית עבדים ויהי כי הקשה פרעה לשלחנו ויהרג יהוה כל בכור בארץ מצרים מבכר אדם ועד בכור בהמה על כן אני זבח ליהוה כל פטר רחם הזכרים וכל בכור בני אפדה והיה לאות על ידכה ולטוטפת בין עיניך כי בחזק יד הוציאנו יהוה ממצרים |S| ויהי בשלח פרעה את העם ולא נחם אלהים דרך ארץ פלשתים כי קרוב הוא כי אמר אלהים פן ינחם העם בראתם מלחמה ושבו מצרימה ויסב אלהים את העם דרך המדבר ים סוף וחמשים עלו בני ישראל מארץ מצרים ויקח משה את עצמות יוסף עמו כי השבע השביע את בני ישראל לאמר פקד יפקד אלהים אתכם והעליתם את עצמתי מזה אתכם ויסעו מסכת ויחנו באתם בקצה המדבר ויהוה הלך לפניהם יומם בעמוד ענן לנחתם הדרך ולילה בעמוד אש להאיר להם ללכת יומם ולילה לא ימיש עמוד הענן יומם ועמוד האש לילה לפני העם |P| וידבר יהוה אל משה לאמר דבר אל בני ישראל וישבו ויחנו לפני פי החירת בין מגדל ובין הים לפני בעל צפן נכחו תחנו על הים ואמר פרעה לבני ישראל נבכים הם בארץ סגר עליהם המדבר וחזקתי את לב פרעה ורדף אחריהם ואכבדה בפרעה ובכל חילו וידעו מצרים כי אני יהוה ויעשו כן ויגד למלך מצרים כי ברח העם ויהפך לבב פרעה ועבדיו אל העם ויאמרו מה זאת עשינו כי שלחנו את ישראל מעבדנו ויאסר את רכבו ואת עמו לקח עמו ויקח שש מאות רכב בחור וכל רכב מצרים ושלשם על כלו ויחזק יהוה את לב פרעה מלך מצרים וירדף אחרי בני ישראל ובני ישראל יצאים ביד רמה וירדפו מצרים אחריהם וישיגו אותם חנים על הים כל סוס רכב פרעה ופרשיו וחילו על פי החירת לפני בעל צפן ופרעה הקריב וישאו בני ישראל את עיניהם והנה מצרים נסע אחריהם וייראו מאד ויצעקו בני ישראל אל יהוה ויאמרו אל משה המבלי אין קברים במצרים לקחתנו למות במדבר מה זאת עשית לנו להוציאנו ממצרים הלא זה הדבר אשר דברנו אליך במצרים לאמר חדל ממנו ונעבדה את מצרים כי טוב לנו עבד את מצרים ממתנו במדבר ויאמר משה אל העם אל תיראו התיצבו וראו את ישועת יהוה אשר יעשה לכם היום כי אשר ראיתם את מצרים היום לא תספו לראתם עוד עד עולם יהוה ילחם לכם ואתם תחרשון |P| ויאמר יהוה אל משה מה תצעק אלי דבר אל בני ישראל ויסעו ואתה הרם את מטך ונטה את ידך על הים ובקעהו ויבאו בני ישראל בתוך הים ביבשה ואני הנני מחזק את לב מצרים ויבאו אחריהם ואכבדה בפרעה ובכל חילו ברכבו ובפרשיו וידעו מצרים כי אני יהוה בהכבדי בפרעה ברכבו ובפרשיו ויסע מלאך האלהים ההלך לפני מחנה ישראל וילך מאחריהם ויסע עמוד הענן מפניהם ויעמד מאחריהם ויבא בין מחנה מצרים ובין מחנה ישראל ויהי הענן והחשך ויאר את הלילה ולא קרב זה אל זה כל הלילה ויט משה את ידו על הים ויולך יהוה את הים ברוח קדים עזה כל הלילה וישם את הים לחרבה ויבקעו המים ויבאו בני ישראל בתוך הים ביבשה והמים להם חומה מימינם ומשמאלם וירדפו מצרים ויבאו אחריהם כל סוס פרעה רכבו ופרשיו אל תוך הים ויהי באשמרת הבקר וישקף יהוה אל מחנה מצרים בעמוד אש וענן ויהם את מחנה מצרים ויסר את אפן מרכבתיו וינהגהו בכבדת ויאמר מצרים אנוסה מפני ישראל כי יהוה נלחם להם במצרים |P| ויאמר יהוה אל משה נטה את ידך על הים וישבו המים על מצרים על רכבו ועל פרשיו ויט משה את ידו על הים וישב הים לפנות בקר לאיתנו ומצרים נסים לקראתו וינער יהוה את מצרים בתוך הים וישבו המים ויכסו את הרכב ואת הפרשים לכל חיל פרעה", "pre": "הבאים אחריהם בים לא נשאר בהם עד אחד ובני ישראל הלכו ביבשה בתוך הים והמים להם חמה מימינם ומשמאלם ויושע יהוה ביום ההוא את ישראל מיד מצרים וירא ישראל את מצרים מת על שפת הים וירא ישראל את היד הגדלה אשר עשה יהוה במצרים וייראו העם את יהוה ויאמינו ביהוה ובמשה עבדו", "song": [["אז ישיר משה ובני ישראל את השירה הזאת ליהוה ויאמרו"], ["לאמר", "אשירה ליהוה כי גאה גאה", "סוס"], ["ורכבו רמה בים", "עזי וזמרת יה ויהי לי"], ["לישועה", "זה אלי ואנוהו", "אלהי"], ["אבי וארממנהו", "יהוה איש מלחמה יהוה"], ["שמו", "מרכבת פרעה וחילו ירה בים", "ומבחר"], ["שלשיו טבעו בים סוף", "תהמת יכסימו ירדו במצולת כמו"], ["אבן", "ימינך יהוה נאדרי בכח", "ימינך"], ["יהוה תרעץ אויב", "וברב גאונך תהרס"], ["קמיך", "תשלח חרנך יאכלמו כקש", "וברוח"], ["אפיך נערמו מים", "נצבו כמו נד"], ["נזלים", "קפאו תהמת בלב ים", "אמר"], ["אויב ארדף אשיג", "אחלק שלל תמלאמו"], ["נפשי", "אריק חרבי תורישמו ידי", "נשפת"], ["ברוחך כסמו ים", "צללו כעופרת במים"], ["אדירים", "מי כמכה באלם יהוה", "מי"], ["כמכה נאדר בקדש", "נורא תהלת עשה"], ["פלא", "נטית ימינך תבלעמו ארץ", "נחית"], ["בחסדך עם זו גאלת", "נהלת בעזך אל נוה"], ["קדשך", "שמעו עמים ירגזון", "חיל"], ["אחז ישבי פלשת", "אז נבהלו אלופי"], ["אדום", "אילי מואב יאחזמו רעד", "נמגו"], ["כל ישבי כנען", "תפל עליהם אימתה"], ["ופחד", "בגדל זרועך ידמו כאבן", "עד"], ["יעבר עמך יהוה", "עד יעבר עם זו"], ["קנית", "תבאמו ותטעמו בהר נחלתך", "מכון"], ["לשבתך פעלת יהוה", "מקדש אדני כוננו"], ["ידיך", "יהוה ימלך לעלם ועד", "כי"], ["בא סוס פרעה ברכבו ובפרשיו בים", "וישב יהוה עלהם את מי"], ["הים", "ובני ישראל הלכו ביבשה בתוך", "הים"]], "post": "ותקח מרים הנביאה אחות אהרן את התף בידה ותצאן כל הנשים אחריה בתפים ובמחלת ותען להם מרים שירו ליהוה כי גאה גאה סוס ורכבו רמה בים |S| ויסע משה את ישראל מים סוף ויצאו אל מדבר שור וילכו שלשת ימים במדבר ולא מצאו מים ויבאו מרתה ולא יכלו לשתת מים ממרה כי מרים הם על כן קרא שמה מרה וילנו העם על משה לאמר מה נשתה ויצעק אל יהוה ויורהו יהוה עץ וישלך אל המים וימתקו המים שם שם לו חק ומשפט ושם נסהו ויאמר אם שמוע תשמע לקול יהוה אלהיך והישר בעיניו תעשה והאזנת למצותיו ושמרת כל חקיו כל המחלה אשר שמתי במצרים לא אשים עליך כי אני יהוה רפאך |S| ויבאו אילמה ושם שתים עשרה עינת מים ושבעים תמרים ויחנו שם על המים ויסעו מאילם ויבאו כל עדת בני ישראל אל מדבר סין אשר בין אילם ובין סיני בחמשה עשר יום לחדש השני לצאתם מארץ מצרים וילינו וילונו כל עדת בני ישראל על משה ועל אהרן במדבר ויאמרו אלהם בני ישראל מי יתן מותנו ביד יהוה בארץ מצרים בשבתנו על סיר הבשר באכלנו לחם לשבע כי הוצאתם אתנו אל המדבר הזה להמית את כל הקהל הזה ברעב |S| ויאמר יהוה אל משה הנני ממטיר לכם לחם מן השמים ויצא העם ולקטו דבר יום ביומו למען אנסנו הילך בתורתי אם לא והיה ביום הששי והכינו את אשר יביאו והיה משנה על אשר ילקטו יום יום ויאמר משה ואהרן אל כל בני ישראל ערב וידעתם כי יהוה הוציא אתכם מארץ מצרים ובקר וראיתם את כבוד יהוה בשמעו את תלנתיכם על יהוה ונחנו מה כי תלונו תלינו עלינו ויאמר משה בתת יהוה לכם בערב בשר לאכל ולחם בבקר לשבע בשמע יהוה את תלנתיכם אשר אתם מלינם עליו ונחנו מה לא עלינו תלנתיכם כי על יהוה ויאמר משה אל אהרן אמר אל כל עדת בני ישראל קרבו לפני יהוה כי שמע את תלנתיכם ויהי כדבר אהרן אל כל עדת בני ישראל ויפנו אל המדבר והנה כבוד יהוה נראה בענן |P| וידבר יהוה אל משה לאמר שמעתי את תלונת בני ישראל דבר אלהם לאמר בין הערבים תאכלו בשר ובבקר תשבעו לחם וידעתם כי אני יהוה אלהיכם ויהי בערב ותעל השלו ותכס את המחנה ובבקר היתה שכבת הטל סביב למחנה ותעל שכבת הטל והנה על פני המדבר דק מחספס דק ככפר על הארץ ויראו בני ישראל ויאמרו איש אל אחיו מן הוא כי לא ידעו מה הוא ויאמר משה אלהם הוא הלחם אשר נתן יהוה לכם לאכלה זה הדבר אשר צוה יהוה לקטו ממנו איש לפי אכלו עמר לגלגלת מספר נפשתיכם איש לאשר באהלו תקחו ויעשו כן בני ישראל וילקטו המרבה והממעיט וימדו בעמר ולא העדיף המרבה והממעיט לא החסיר איש לפי אכלו לקטו ויאמר משה אלהם איש אל יותר ממנו עד בקר ולא שמעו אל משה ויותרו אנשים ממנו עד בקר וירם תולעים ויבאש ויקצף עלהם משה וילקטו אתו בבקר בבקר איש כפי אכלו וחם השמש ונמס ויהי ביום הששי לקטו לחם משנה שני העמר לאחד ויבאו כל נשיאי העדה ויגידו למשה ויאמר אלהם הוא אשר דבר יהוה שבתון שבת קדש ליהוה מחר את אשר תאפו אפו ואת אשר תבשלו בשלו ואת כל העדף הניחו לכם למשמרת עד הבקר ויניחו אתו עד הבקר כאשר צוה משה ולא הבאיש ורמה לא היתה בו ויאמר משה אכלהו היום כי שבת היום ליהוה היום לא תמצאהו בשדה ששת ימים תלקטהו וביום השביעי שבת לא יהיה בו ויהי ביום השביעי יצאו מן העם ללקט ולא מצאו |S| ויאמר יהוה אל משה עד אנה מאנתם לשמר מצותי ותורתי ראו כי יהוה נתן לכם השבת על כן הוא נתן לכם ביום הששי לחם יומים שבו איש תחתיו אל יצא איש ממקמו ביום השביעי וישבתו העם ביום השבעי ויקראו בית ישראל את שמו מן והוא כזרע גד לבן וטעמו כצפיחת בדבש ויאמר משה זה הדבר אשר צוה יהוה מלא העמר ממנו למשמרת לדרתיכם למען יראו את הלחם אשר האכלתי אתכם במדבר בהוציאי אתכם מארץ מצרים ויאמר משה אל אהרן קח צנצנת אחת ותן שמה מלא העמר מן והנח אתו לפני יהוה למשמרת לדרתיכם כאשר צוה יהוה אל משה ויניחהו אהרן לפני העדת למשמרת ובני ישראל אכלו את המן ארבעים שנה עד באם אל ארץ נושבת את המן אכלו עד באם אל קצה ארץ כנען והעמר עשרית האיפה הוא |P| ויסעו כל עדת בני ישראל ממדבר סין למסעיהם על פי יהוה ויחנו ברפידים ואין מים לשתת העם וירב העם עם משה ויאמרו תנו לנו מים ונשתה ויאמר להם משה מה תריבון עמדי מה תנסון את יהוה ויצמא שם העם למים וילן העם על משה ויאמר למה זה העליתנו ממצרים להמית אתי ואת בני ואת מקני בצמא ויצעק משה אל יהוה לאמר מה אעשה לעם הזה עוד מעט וסקלני ויאמר יהוה אל משה עבר לפני העם וקח אתך מזקני ישראל ומטך אשר הכית בו את היאר קח בידך והלכת הנני עמד לפניך שם על הצור בחרב והכית בצור ויצאו ממנו מים ושתה העם ויעש כן משה לעיני זקני ישראל ויקרא שם המקום מסה ומריבה על ריב בני ישראל ועל נסתם את יהוה לאמר היש יהוה בקרבנו אם אין |P| ויבא עמלק וילחם עם ישראל ברפידם ויאמר משה אל יהושע בחר לנו אנשים וצא הלחם בעמלק מחר אנכי נצב על ראש הגבעה ומטה האלהים בידי ויעש יהושע כאשר אמר לו משה להלחם בעמלק ומשה אהרן וחור עלו ראש הגבעה והיה כאשר ירים משה ידו וגבר ישראל וכאשר יניח ידו וגבר עמלק וידי משה כבדים ויקחו אבן וישימו תחתיו וישב עליה ואהרן וחור תמכו בידיו מזה אחד ומזה אחד ויהי ידיו אמונה עד בא השמש ויחלש יהושע את עמלק ואת עמו לפי חרב |P| ויאמר יהוה אל משה כתב זאת זכרון בספר ושים באזני יהושע כי מחה אמחה את זכר עמלק מתחת השמים ויבן משה מזבח ויקרא שמו יהוה נסי ויאמר כי יד על כס יה מלחמה ליהוה בעמלק מדר דר |P|"};
+
+</script>
+<script>/* art/torah-page.js */
+/* The Torah page at the Torah Reading (Dan 12/13): the scroll laid open, full screen, the Song of the Sea in the middle column in
+   its brick layout ("a half brick over a whole brick"), with the columns before it on the right and after it on the left
+   (Hebrew reads right to left). The words come from art/torah-text.js (made by make_torah.py), drawn in the scribal
+   Stam Ashkenaz CLM font (Culmus, GPL with the font exception). drawTorahPage(canvas) draws it at 3840 x 2160. */
+window.drawTorahPage = function (cv) {
+  const T = window.TORAH, Wt = 3840, Ht = 2160, NL = 42;
+  const MT = Math.round(Ht * .105), LP = (Ht * .962 - MT) / NL, F = Math.round(LP * .68);   // room at the top for the title
+  cv.width = Wt; cv.height = Ht; const c = cv.getContext('2d');
+  const font = F + 'px "Stam Ashkenaz CLM", "SBL Hebrew", "Times New Roman", serif';
+  c.font = font; const wd = s => c.measureText(s).width, SP = wd(' ') * 1.15, GAP9 = wd('אאאאאאאאא');   // a closed break: a gap of nine letters
+  const nat = ws => ws.reduce((a, w) => a + wd(w), 0) + SP * Math.max(0, ws.length - 1);
+  /* the width of a column: the Song's first line, a full line (with a little give for the longest two-piece lines) */
+  let CW = nat(T.song[0][0].split(' '));
+  T.song.forEach(l => { if (l.length === 2) CW = Math.max(CW, nat(l[0].split(' ')) + nat(l[1].split(' ')) + wd('אאא')); });
+  /* prose into lines: items are words, gaps (|S|) and open breaks (|P|, the line stops short) */
+  const toks = s => s.split(' ').filter(Boolean);
+  function fill(tk, back) {
+    const lines = []; let cur = [], w = 0;
+    const push = end => { if (cur.length) lines.push({ it: back ? cur.slice().reverse() : cur, end }); cur = []; w = 0; };
+    (back ? tk.slice().reverse() : tk).forEach(t => {
+      if (t === '|P|') { push(!back); if (back && lines.length) lines[lines.length - 1].end = false; return; }
+      const iw = t === '|S|' ? GAP9 : wd(t);
+      if (w + (cur.length ? SP : 0) + iw > CW && cur.length) push(false);
+      cur.push(t); w += (cur.length > 1 ? SP : 0) + iw;
+    });
+    push(true); if (back) lines.reverse();
+    return lines;
+  }
+  const prevAll = fill(toks(T.prev), true), preL = fill(toks(T.pre), false), postAll = fill(toks(T.post), false);
+  const prevL = prevAll.slice(-NL), prev2L = prevAll.slice(-2 * NL, -NL);
+  const nPost = NL - preL.length - T.song.length, postL = postAll.slice(0, nPost), nextL = postAll.slice(nPost, nPost + NL), next2L = postAll.slice(nPost + NL, nPost + 2 * NL);
+  const CG = CW * .17, colX = k => Wt / 2 - CW / 2 + k * (CW + CG);   // k = 0: the Song's column; +1, +2 the columns before it; -1, -2 after
+  /* parchment: warm, uneven, a little darker toward the edges */
+  c.fillStyle = '#e2d2ac'; c.fillRect(0, 0, Wt, Ht);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 1400; i++) { const x = rnd() * Wt, y = rnd() * Ht, r = 30 + rnd() * 220, g = c.createRadialGradient(x, y, 0, x, y, r), dk = rnd() < .5;
+    g.addColorStop(0, dk ? 'rgba(150,112,60,.05)' : 'rgba(255,248,228,.06)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  for (let i = 0; i < 60000; i++) { c.fillStyle = rnd() < .5 ? 'rgba(120,88,46,.06)' : 'rgba(255,252,240,.07)'; c.fillRect(rnd() * Wt, rnd() * Ht, 1 + rnd() * 2, 1 + rnd() * 2); }
+  const v = c.createRadialGradient(Wt / 2, Ht / 2, Ht * .45, Wt / 2, Ht / 2, Wt * .62); v.addColorStop(0, 'rgba(90,60,25,0)'); v.addColorStop(1, 'rgba(90,60,25,.38)');
+  c.fillStyle = v; c.fillRect(0, 0, Wt, Ht);
+  /* the scored lines the letters hang from, and the column edges */
+  c.strokeStyle = 'rgba(110,80,45,.10)'; c.lineWidth = 1.5;
+  for (let k = -2; k <= 2; k++) { const x0 = colX(k);
+    for (let i = 0; i < NL; i++) { const y = MT + i * LP + .5; c.beginPath(); c.moveTo(x0 - 8, y); c.lineTo(x0 + CW + 8, y); c.stroke(); }
+    c.beginPath(); c.moveTo(x0, MT - 30); c.lineTo(x0, MT + NL * LP); c.moveTo(x0 + CW, MT - 30); c.lineTo(x0 + CW, MT + NL * LP); c.stroke(); }
+  c.font = font; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'top'; c.fillStyle = '#160e06'; c.strokeStyle = 'rgba(22,14,6,.5)'; c.lineWidth = 1;
+  const ink = (w, xr, y) => { c.fillText(w, xr, y - F * .08); c.strokeText(w, xr, y - F * .08); };   // a touch heavier: a quill's ink, not a hairline
+  function words(ws, xr, y, width, just) {                           // right to left from xr; spread to the full width if `just`
+    const it = ws.map(t => ({ t, w: t === '|S|' ? GAP9 : wd(t) })), sum = it.reduce((a, b) => a + b.w, 0);
+    const sp = just && it.length > 1 ? Math.min(SP * 3.2, (width - sum) / (it.length - 1)) : SP;
+    let x = xr; it.forEach(o => { if (o.t !== '|S|') ink(o.t, x, y); x -= o.w + sp; });
+  }
+  const prose = (ls, k, row0) => ls.forEach((l, i) => words(l.it, colX(k) + CW, MT + (row0 + i) * LP, CW, !l.end));
+  prose(prev2L, 2, NL - prev2L.length); prose(prevL, 1, NL - prevL.length);
+  prose(preL, 0, 0);
+  /* the bricks: a two-piece line fills [0, .42] and [.58, 1] of the column from the right; a three-piece line has short ends in
+     [0, .15] and [.85, 1] and its middle in [.27, .73], right over the gap below. The scribe stretches or packs the letters to fill each brick. */
+  const x0 = colX(0), xr = x0 + CW;
+  function brick(ws, a, b, y, side, lo, hi) {
+    const n = nat(ws), box = (b - a) * CW, sc = Math.max(lo, Math.min(hi, box / n)), w = n * sc;
+    const right = side > 0 ? xr - a * CW : side < 0 ? xr - b * CW + w : xr - (a + b) / 2 * CW + w / 2;
+    c.save(); c.translate(right, 0); c.scale(sc, 1); words(ws, 0, y, 0, false); c.restore();
+  }
+  T.song.forEach((segs, i) => {
+    const y = MT + (preL.length + i) * LP, S = segs.map(s => s.split(' '));
+    if (S.length === 1) words(S[0], xr, y, CW, true);
+    else if (S.length === 2) { brick(S[0], 0, .42, y, 1, .78, 1.22); brick(S[1], .58, 1, y, -1, .78, 1.22); }
+    else { brick(S[0], 0, .15, y, 1, .85, 1.22); brick(S[1], .27, .73, y, 0, .8, 1.22); brick(S[2], .85, 1, y, -1, .85, 1.22); }
+  });
+  prose(postL, 0, preL.length + T.song.length);
+  prose(nextL, -1, 0); prose(next2L, -2, 0);
+  return { x0: colX(0), CW, MT, LP, pre: preL.length };            // (for checking)
+};
 
 </script>
 <script>/* slides.js */
@@ -352,7 +431,7 @@ W.init = function (stage) {
   sun = new T3.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04;
   scene.add(sun, sun.target);
   hemi = new T3.HemisphereLight(0xffffff, 0xffffff, 1); scene.add(hemi);
-  buildSky(); buildTerrain(); buildWater(); buildWater(true); buildWalls(); buildCamp(); buildStones(); buildReeds(); buildSeabed(); buildFires(); buildSpray(); buildTree(); buildTorah();
+  buildSky(); buildTerrain(); buildWater(); buildWater(true); buildWalls(); buildCamp(); buildStones(); buildReeds(); buildSeabed(); buildFires(); buildSpray(); buildTree();
   buildPost();
   W.resize(stage);
 };
@@ -1093,119 +1172,6 @@ function buildTree() {
   W.setStar(0);
 }
 
-/* ------------------------------------------------------------------ the Torah scroll at the Torah Reading (Dan 12/13)
-   An open scroll rises into view at the water's edge and opens: three columns, the middle one the Song of the Sea in its
-   brick layout ("a half brick over a whole brick"), as it is written in every scroll. The words (art/torah-text.js, from
-   make_torah.py) are drawn in a scribal STaM font onto the parchment. Hebrew reads right to left: the column before is on the right. */
-const TORAH = W.TORAH = { lift: 0, open: 0 };
-function torahPage(cv) {
-  const T = window.TORAH, F = 30, LP = 44, NL = 42, MT = 102, c = cv.getContext('2d');
-  const font = F + 'px "Stam Ashkenaz CLM", "SBL Hebrew", "Times New Roman", serif';
-  c.font = font; const wd = s => c.measureText(s).width, SP = wd(' ') * 1.15, GAP9 = wd('אאאאאאאאא');   // a closed break: a gap of nine letters
-  const nat = ws => ws.reduce((a, w) => a + wd(w), 0) + SP * Math.max(0, ws.length - 1);
-  /* the width of a column: the Song's first line, a full line (with a little give for the longest two-piece lines) */
-  let CW = nat(T.song[0][0].split(' '));
-  T.song.forEach(l => { if (l.length === 2) CW = Math.max(CW, nat(l[0].split(' ')) + nat(l[1].split(' ')) + wd('אאא')); });
-  /* prose into lines: items are words, gaps (|S|) and line ends (|P|) */
-  const toks = s => s.split(' ').filter(Boolean);
-  function fill(tk, back) {
-    const lines = []; let cur = [], w = 0;
-    const push = (end) => { if (cur.length) lines.push({ it: back ? cur.slice().reverse() : cur, end }); cur = []; w = 0; };
-    const L = back ? tk.slice().reverse() : tk;
-    L.forEach(t => {
-      if (t === '|P|') { push(!back); if (back && lines.length) lines[lines.length - 1].end = false; return; }   // an open break: the line before it stops short
-      const iw = t === '|S|' ? GAP9 : wd(t), add = (cur.length ? SP : 0) + iw;
-      if (w + add > CW && cur.length) push(false);
-      cur.push(t); w += (cur.length > 1 ? SP : 0) + iw;
-    });
-    push(true); if (back) { lines.reverse(); lines.forEach((l, i) => { if (i < lines.length - 1 && l.end === undefined) l.end = false; }); }
-    return lines;
-  }
-  const prevL = fill(toks(T.prev), true).slice(-NL), preL = fill(toks(T.pre), false), postAll = fill(toks(T.post), false);
-  const nPost = NL - preL.length - T.song.length, postL = postAll.slice(0, nPost), nextL = postAll.slice(nPost, nPost + NL);
-  postL.forEach((l, i) => { if (i === postL.length - 1 && !l.end) l.just = true; });
-  const CG = CW * .17, SM = CG * .6, Wt = Math.round(3 * CW + 2 * CG + 2 * SM), Ht = 2048;
-  cv.width = Wt; cv.height = Ht; TORAH.aspect = Wt / Ht;
-  /* parchment: warm, uneven, a little darker at the edges */
-  const g = c.createLinearGradient(0, 0, 0, Ht); g.addColorStop(0, '#d9c8a2'); g.addColorStop(.07, '#e8dbbd'); g.addColorStop(.93, '#e6d8b8'); g.addColorStop(1, '#d3c199');
-  c.fillStyle = g; c.fillRect(0, 0, Wt, Ht);
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 900; i++) { const x = rnd() * Wt, y = rnd() * Ht, r = 20 + rnd() * 160; const gg = c.createRadialGradient(x, y, 0, x, y, r);
-    const dk = rnd() < .5; gg.addColorStop(0, dk ? 'rgba(150,115,65,.05)' : 'rgba(255,250,235,.06)'); gg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gg; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
-  for (let i = 0; i < 26000; i++) { c.fillStyle = rnd() < .5 ? 'rgba(120,90,50,.06)' : 'rgba(255,255,245,.07)'; c.fillRect(rnd() * Wt, rnd() * Ht, 1 + rnd() * 2, 1 + rnd() * 2); }
-  /* the scored lines the letters hang from, and the column edges */
-  const colX = k => Wt - SM - CW - k * (CW + CG);                    // k = 0: the column before (right), 1: the Song, 2: the next (left)
-  c.strokeStyle = 'rgba(110,80,45,.10)'; c.lineWidth = 1.2;
-  for (let k = 0; k < 3; k++) { const x0 = colX(k); for (let i = 0; i < NL; i++) { const y = MT + i * LP + .5; c.beginPath(); c.moveTo(x0 - 6, y); c.lineTo(x0 + CW + 6, y); c.stroke(); }
-    c.beginPath(); c.moveTo(x0, MT - 30); c.lineTo(x0, MT + NL * LP); c.moveTo(x0 + CW, MT - 30); c.lineTo(x0 + CW, MT + NL * LP); c.stroke(); }
-  c.font = font; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'top'; c.fillStyle = '#140d06'; c.strokeStyle = 'rgba(20,13,6,.55)'; c.lineWidth = .9;
-  const ink = (w, xr, y) => { c.fillText(w, xr, y - F * .08); c.strokeText(w, xr, y - F * .08); };   // a touch heavier: a quill's ink, not a hairline
-  function words(ws, xr, y, width, just) {                           // right to left from xr; spread to the full width if `just`
-    const it = ws.map(t => ({ t, w: t === '|S|' ? GAP9 : wd(t) })), sum = it.reduce((a, b) => a + b.w, 0);
-    const sp = just && it.length > 1 ? Math.min(SP * 3.2, (width - sum) / (it.length - 1)) : SP;
-    let x = xr; it.forEach(o => { if (o.t !== '|S|') ink(o.t, x, y); x -= o.w + sp; });
-  }
-  const prose = (ls, k, row0) => ls.forEach((l, i) => words(l.it, colX(k) + CW, MT + (row0 + i) * LP, CW, l.just || !l.end));
-  prose(prevL, 0, NL - prevL.length);
-  /* the Song's column: a few lines of prose, the thirty lines of the Song, then prose again */
-  prose(preL, 1, 0);
-  const x0 = colX(1), xr = x0 + CW;
-  /* the bricks: a two-piece line fills [0, .42] and [.58, 1] of the column; a three-piece line has short ends in [0, .14] and [.86, 1]
-     and its middle in [.27, .73], right over the gap below. The scribe stretches or packs the letters to fill each brick. */
-  function brick(ws, a, b, y, side, lo, hi) {                        // a, b: the brick's edges as fractions of the column from the right
-    const n = nat(ws), box = (b - a) * CW, sc = Math.max(lo, Math.min(hi, box / n)), w = n * sc;
-    const right = side > 0 ? xr - a * CW : side < 0 ? xr - b * CW + w : xr - (a + b) / 2 * CW + w / 2;
-    c.save(); c.translate(right, 0); c.scale(sc, 1); words(ws, 0, y, 0, false); c.restore();
-  }
-  T.song.forEach((segs, i) => {
-    const y = MT + (preL.length + i) * LP, S = segs.map(s => s.split(' '));
-    if (S.length === 1) words(S[0], xr, y, CW, true);
-    else if (S.length === 2) { brick(S[0], 0, .42, y, 1, .78, 1.22); brick(S[1], .58, 1, y, -1, .78, 1.22); }   // (stretched further, words looked bold)
-    else { brick(S[0], 0, .15, y, 1, .85, 1.22); brick(S[1], .27, .73, y, 0, .8, 1.22); brick(S[2], .85, 1, y, -1, .85, 1.22); }
-  });
-  prose(postL, 1, preL.length + T.song.length);
-  prose(nextL, 2, 0);
-  TORAH.cols = { CW: CW / Wt, CG: CG / Wt };
-}
-function buildTorah() {
-  const cv = TORAH.cv = document.createElement('canvas'); cv.width = cv.height = 4; TORAH.aspect = 1.33;
-  const map = new T3.CanvasTexture(cv); map.anisotropy = 8; map.minFilter = T3.LinearMipmapLinearFilter;
-  const draw = () => { torahPage(cv); map.needsUpdate = true; if (TORAH.g) TORAH.size(); };
-  (document.fonts && document.fonts.load ? document.fonts.load('30px "Stam Ashkenaz CLM"', 'אבג').catch(() => {}) : Promise.resolve()).then(draw);
-  const HP = .64, R = .052, grp = new T3.Group(); grp.visible = false; scene.add(grp); TORAH.g = grp;
-  const parch = new T3.MeshBasicMaterial({ color: new T3.Color(.74, .62, .45), map, side: T3.DoubleSide });   // its own light: the sun is behind it, and the blue sky light turned the parchment grey
-  const sheet = new T3.Mesh(new T3.PlaneGeometry(1, HP), parch); sheet.position.z = R - .003; grp.add(sheet);
-  /* the rolled parchment on each side, wound on its wooden roller (etz chayim) with round boards above and below and handles */
-  const rc = document.createElement('canvas'); rc.width = 256; rc.height = 256; const r2 = rc.getContext('2d'); r2.fillStyle = '#d8c7a0'; r2.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 60; i++) { r2.strokeStyle = 'rgba(120,90,50,' + (.08 + (i % 3) * .05) + ')'; r2.beginPath(); r2.arc(128, 128, 30 + i * 1.6, 0, 7); r2.stroke(); }
-  const capM = new T3.MeshStandardMaterial({ map: new T3.CanvasTexture(rc), color: new T3.Color(.6, .5, .36), emissive: new T3.Color(.22, .17, .1), roughness: .9 });
-  const sideM = new T3.MeshStandardMaterial({ color: new T3.Color(.36, .27, .16), emissive: new T3.Color(.30, .23, .14), roughness: .85 });
-  const wood = new T3.MeshStandardMaterial({ color: new T3.Color(.20, .11, .05), emissive: new T3.Color(.05, .028, .012), roughness: .42, metalness: .05 });
-  const prof = [[0, -.60], [.016, -.60], [.024, -.58], [.026, -.53], [.019, -.49], [.017, -.44], [.024, -.41], [.019, -.37], [.015, -.36], [.015, .36], [.019, .37], [.028, .41], [.022, .45], [.008, .47], [0, .475]]
-    .map(p => new T3.Vector2(p[0], p[1] * (HP / .64)));
-  const rollers = [-1, 1].map(sd => {
-    const r = new T3.Group();
-    const roll = new T3.Mesh(new T3.CylinderGeometry(R, R, HP * .995, 40, 1), [sideM, capM, capM]); r.add(roll);
-    const pole = new T3.Mesh(new T3.LatheGeometry(prof, 24), wood); r.add(pole);
-    [1, -1].forEach(u => { const d = new T3.Mesh(new T3.CylinderGeometry(.118, .118, .016, 48), wood); d.position.y = u * (HP / 2 + .012); r.add(d);
-      const rim = new T3.Mesh(new T3.TorusGeometry(.118, .006, 8, 48), wood); rim.rotation.x = Math.PI / 2; rim.position.y = d.position.y; r.add(rim); });
-    grp.add(r); return r;
-  });
-  TORAH.size = () => {
-    const Wp = HP * TORAH.aspect, k = .035 + .965 * TORAH.open, w = Wp * k;   // the open width: the middle of the page shows first
-    sheet.scale.x = w; map.repeat.x = k; map.offset.x = .5 - k / 2;
-    rollers[0].position.x = -w / 2; rollers[1].position.x = w / 2;
-    rollers[0].rotation.y = -TORAH.open * 9; rollers[1].rotation.y = TORAH.open * 9;   // the rollers turn as the parchment comes off them
-  };
-  TORAH.size();
-}
-/* where it stands: (x, z) on the sand, its middle at height y, facing the point (fx, fz) */
-W.placeTorah = function (x, y, z, fx, fz) { const g = TORAH.g; TORAH.base = { x, y, z }; g.position.set(x, y, z); g.lookAt(fx, y, fz); };
-W.setTorah = function (lift, open) {                                       // lift 0..1: up from below the picture into place; open 0..1
-  TORAH.lift = lift; TORAH.open = open; const g = TORAH.g; g.visible = lift > 0;
-  if (g.visible) { g.position.y = TORAH.base.y - (1 - lift) * 1.15; TORAH.size(); }
-};
-
 /* ------------------------------------------------------------------ fires (they show once it is dark) */
 let fireMesh, fireMat; const fireLights = [];
 function buildFires() {
@@ -1354,6 +1320,8 @@ const W = World, H = W.H, D2R = Math.PI / 180;
 function fit() { const w = Math.min(innerWidth, innerHeight * 16 / 9); stage.style.width = w + 'px'; stage.style.height = w * 9 / 16 + 'px'; document.documentElement.style.setProperty('--in', w / 20 + 'px'); }
 fit();
 try { W.init(stage); } catch (e) { console.error(e); return fail('This computer could not start the 3D scene: ' + e.message); }
+/* the Torah page: drawn once the scribal font is in */
+(document.fonts && document.fonts.load ? document.fonts.load('30px "Stam Ashkenaz CLM"', 'אבג').catch(() => {}) : Promise.resolve()).then(() => drawTorahPage($('torahPage')));
 addEventListener('resize', () => { fit(); W.resize(stage); });
 
 /* a view: stand at (x, z) with eyes `eye` above the ground, look at the point (tx, ty above the ground there, tz) */
@@ -1377,17 +1345,12 @@ const V = {
   kst: view(R.x - .2, R.z + 1.2, 1.6, R.x + .5, 0, R.z + 3.1, 42),
   tree: (() => { const c = W.TREE.cam, L = W.TREE.leaf; return view(c.x, c.z, 1.6, L.x, L.y - H(L.x, L.z), L.z, 42); })(),
   shore: view(110.5, 1.5, 1.7, 240, 1.2, 0, 52),
-  torah: null,   // below: looking at the scroll just ahead
   walk: { x: 124.5, y: 0, z: 0, yaw: 0, pitch: 6.5, fov: 58 },
   far: view(371, -3, 1.7, 240, 14, 4, 52),
   camp: view(374, -1, 1.7, 418, 3.2, 2, 50),
   sky: Object.assign(view(374, -1, 1.7, 418, 3, 2, 56), { pitch: 30, yaw: 14 }),
   close: view(R.x - 3, R.z - 3, 4.5, -8, -3, -5, 52)   // from the rise, out over the tents of the whole camp
 };
-/* the Torah scroll at the Torah Reading stands just ahead of the shore view, at eye height, facing us; it is only up for that step */
-const TOR = (() => { const v = V.shore, d = 1.5, c = { x: v.x + Math.cos(v.yaw * D2R) * d, z: v.z + Math.sin(v.yaw * D2R) * d }; c.y = v.y - .04; return c; })();
-V.torah = Object.assign({}, V.shore, { pitch: Math.atan2(TOR.y - V.shore.y, 1.5) / D2R, fov: 50 });
-W.placeTorah(TOR.x, TOR.y, TOR.z, V.shore.x, V.shore.z);
 const NIGHT = { sunAz: 20, sunEl: -16, moonAz: 192, moonEl: 12, cloud: .30, fog: .0011, exposure: 1.55, shadow: 60 };
 const DAY = { sunAz: 48, sunEl: 24, moonAz: 200, moonEl: -20, cloud: .40, fog: .0006, exposure: 1.0, shadow: 70 };
 const ID = SLIDE_IDS;
@@ -1421,11 +1384,8 @@ const STEPS = [
     } } },
   { n: 'L’cha Adonai', slide: ID.lecha[0], v: V.shore, sky: DAY },
   { n: 'Ozi V’zimrat Yah', slide: ID.ozi[0], v: V.shore, sky: DAY },
-  /* a Torah scroll rises into view and opens to the Song of the Sea in its brick layout, then we move in close to it (Dan 12/13) */
-  { n: 'Torah Reading', slide: 'c-reading', v: V.torah, sky: DAY, dur: 1.6, sa: .2,
-    anim: (t, s) => { W.setTorah(backOut(t / 2.4, .6), ease((t - 1.9) / 2.8));
-      const k = ease((t - 4.2) / 9), d = 1.5 - .42 * k;   // in toward it, but it stays between the title and the words below (white words on parchment can't be read)
-      s.x = TOR.x - Math.cos(V.torah.yaw * D2R) * d; s.z = TOR.z - Math.sin(V.torah.yaw * D2R) * d; s.pitch = Math.atan2(TOR.y - .035 - s.y, d) / D2R; } },   // a little above the middle of the picture: the words below need the room
+  /* the screen fades into the page of the Torah itself: the Song of the Sea in its brick layout (Dan 12/13: no moving scroll, it would pull the eye from the Bat Mitzvah) */
+  { n: 'Torah Reading', slide: 'c-reading', v: V.shore, sky: DAY },
   { n: 'Mi Shebeirach 1', slide: ID.mishebeirach[0], v: V.shore, sky: DAY },
   { n: 'Mi Shebeirach 2', slide: ID.mishebeirach[1], v: V.shore, sky: DAY },
   { n: 'V’zot HaTorah', slide: ID.vzot[0], v: V.shore, sky: DAY },
@@ -1562,7 +1522,6 @@ function frame(ms) {
     s[key] = a + (b - a) * k;
   });
   if (leadT) st.lead.anim(now - leadT0, s, leadFrom);
-  if (st.n !== 'Torah Reading' && W.TORAH.lift > 0) W.setTorah(st.v === V.shore ? Math.max(0, W.TORAH.lift - dt / 1.3) : 0, W.TORAH.open);   // it goes back down when the reading is over
   if (st.anim) { const pre = {}; KEYS.forEach(q => pre[q] = s[q]); st.anim(Math.max(0, now - animT0), s);
     if (dur && k < 1) KEYS.forEach(q => { s[q] = pre[q] + (s[q] - pre[q]) * k; }); }   // ease into the step's own motion: no snap
   swayOn(); W.frame(s, now); swayOff();
