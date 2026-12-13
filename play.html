@@ -54,6 +54,9 @@
       <button data-mode="sea" title="The Song as a diagram of the sea (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="1.5"/><path d="M7.5 7h2.5M14 7h2.5M10 11h4M7.5 15h2.5M14 15h2.5"/></svg><span>Sea</span></button>
       <button data-mode="story" title="The story, told by the letters (T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M5 12h4l2-3h5l2 3"/><circle cx="8" cy="12.5" r="1.4"/><circle cx="16" cy="12.5" r="1.4"/></svg><span>Story</span></button>
     </div></div><div class="sep"></div>
+    <div class="grp"><i>One word</i><div class="row">
+      <button id="word" data-open="sus.html" title="סוס becomes a horse (opens its own page)"><b style="font: 700 calc(var(--pt)*17)/1 'David Libre', serif">סוס</b><span>Horse</span></button>
+    </div></div><div class="sep"></div>
     <div class="grp forSea"><i>The sea</i><div class="row">
       <button data-stage="bricks" title="The page as written: bricks (1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h6M15 5h6M8 10h8M3 15h6M15 15h6M8 20h8"/></svg><span>Bricks</span></button>
       <button data-stage="filled" title="The words fill the column like the sea (2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18M3 10h18M3 15h18M3 20h18"/></svg><span>Filled</span></button>
@@ -565,7 +568,7 @@ $('bar').addEventListener('click', e => { const b = e.target.closest('button'); 
   if (d.mode) mode(d.mode); else if (d.stage) { st.run = -1; setStage(d.stage); } else if (d.wave) { st.wave = d.wave; if (st.stage !== 'waves') setStage('waves'); else marks(); }
   else if (d.color != null) { st.color = d.color; marks(); } else if (d.zoom) zoomTo(d.zoom); else if (d.rest != null) { st.rest = +d.rest; st.dirty = true; marks(); }
   else if (b.id === 'through') { st.run = st.run >= 0 ? -1 : 0; if (st.run === 0) { setStage('bricks'); st.f = st.a = st.w = 0; } marks(); }
-  else if (b.id === 'pp') pp(); else if (b.id === 'again') mode('story'); else if (b.id === 'slow') { st.speed = st.speed < 1 ? 1 : .5; marks(); } });
+  else if (d.open) open(d.open, '_blank'); else if (b.id === 'pp') pp(); else if (b.id === 'again') mode('story'); else if (b.id === 'slow') { st.speed = st.speed < 1 ? 1 : .5; marks(); } });
 addEventListener('keydown', e => { const k = e.key.toLowerCase();
   if (k === ' ') { e.preventDefault(); pp(); } else if (k === 'r') mode(st.mode); else if (k === 'h') document.body.classList.toggle('clean');
   else if (k === 's') mode('sea'); else if (k === 't') mode('story'); else if (k === 'p' && st.mode === 'sea') $('through').click();
