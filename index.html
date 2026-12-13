@@ -24,6 +24,9 @@
   .slide, #scrim { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
   #scrim { transition: opacity .9s ease, --sa 1.6s ease; }   /* the fade behind the words glides to each slide's level */
   .slide.on, #scrim.on { opacity: 1; }
+  /* Keter Shem Tov: as the camera zooms into the leaf, everything around it darkens so the flower pops (Dan 12/13) */
+  #dim { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 38% 46% at 50% 54%, rgba(2,8,22,0) 55%, rgba(2,8,22,.55) 100%), rgba(2,8,22,.0); }
+  #dim::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 70% at 50% 54%, rgba(2,8,22,0) 40%, rgba(2,8,22,.75) 100%); }
   #scrim { background: linear-gradient(180deg, rgba(5,22,58,var(--sa)) 0%, rgba(5,22,58,calc(var(--sa)*.74)) 38%, rgba(5,22,58,calc(var(--sa)*.18)) 66%, rgba(4,14,36,calc(var(--sa)*.3)) 82%, rgba(4,14,36,calc(var(--sa)*.85)) 100%); }
   .slide { color: #fff; font-family: Calibri, Carlito, "Helvetica Neue", Arial, sans-serif;
            text-shadow: 0 0 calc(var(--pt)*14) rgba(2,12,36,.7), 0 calc(var(--pt)*1.5) calc(var(--pt)*3) rgba(2,12,36,.75); }
@@ -93,6 +96,7 @@
 <div id="stage">
   <canvas id="snap"></canvas>
   <div id="scrim"></div>
+  <div id="dim"></div>
   <div id="slides"></div>
 
   <div class="slide card" id="c-title">
@@ -134,7 +138,7 @@
     <div class="sep"></div>
     <button id="tbMenu" title="Jump to any part of the service (M)"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="4" cy="5" r="1.7"/><rect x="8" y="3.8" width="13" height="2.4" rx="1.2"/><circle cx="4" cy="12" r="1.7"/><rect x="8" y="10.8" width="13" height="2.4" rx="1.2"/><circle cx="4" cy="19" r="1.7"/><rect x="8" y="17.8" width="13" height="2.4" rx="1.2"/></svg><span>Menu</span></button>
     <button id="tbBright" title="Brightness for a dim projector: 100%, 125%, 160%, 80% (B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5 V5 M12 19 V21.5 M2.5 12 H5 M19 12 H21.5 M5.3 5.3 L7 7 M17 17 L18.7 18.7 M5.3 18.7 L7 17 M17 7 L18.7 5.3"/></svg><span id="tbBrightN">100%</span></button>
-    <button id="tbWords" title="Opening readings: which goes on the line in white: transliteration, Hebrew or English (W)"><svg viewBox="0 0 24 24" fill="currentColor"><text x="1" y="17" font-size="15" font-family="Calibri, Carlito, sans-serif" font-weight="700">A</text><text x="12" y="18" font-size="14" font-family="David Libre, serif" font-weight="700">א</text></svg><span id="tbWordsN">Translit</span></button>
+    <button id="tbWords" title="Opening readings: transliteration or Hebrew on the line in white (W)"><svg viewBox="0 0 24 24" fill="currentColor"><text x="1" y="17" font-size="15" font-family="Calibri, Carlito, sans-serif" font-weight="700">A</text><text x="12" y="18" font-size="14" font-family="David Libre, serif" font-weight="700">א</text></svg><span id="tbWordsN">Translit</span></button>
     <button id="tbClean" title="Tuck the toolbar into a small tab (H hides it and the counter completely)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12 C5 6.5 8.5 4.5 12 4.5 S19 6.5 22 12 C19 17.5 15.5 19.5 12 19.5 S5 17.5 2 12 Z"/><path d="M4 20 L20 4"/></svg><span>Hide</span></button>
     <button id="tbFull" title="Full screen on or off (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 V4 H9 M15 4 H20 V9 M20 15 V20 H15 M9 20 H4 V15"/></svg><span>Full</span></button>
     <button id="tbHide" title="Tuck the toolbar away"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -318,7 +322,7 @@ function stoneGeo(seed, detail) {
 let renderer, scene, camera, sun, hemi, rtScene, rtA, rtB, postScene, postCam, matBright, matBlur, matFinal, quad;
 const W = {}; window.World = W;
 W.H = H; W.cz = cz; W.SHORE = SHORE; W.FAR = FAR; W.RISE = RISE; W.PARTW = PARTW;
-const live = W.live = { exposure: 1 };
+const live = W.live = { exposure: 1, pop: 0 };   // pop: Keter Shem Tov zoom: the scene darkens, the leaf keeps its brightness (Dan 12/13)
 
 W.init = function (stage) {
   renderer = new T3.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -1179,7 +1183,7 @@ W.frame = function (s, time) {
     matBlur.uniforms.t.value = rtA.texture; matBlur.uniforms.d.value.set(k / rtA.width, 0); renderer.setRenderTarget(rtB); renderer.render(postScene, postCam);
     matBlur.uniforms.t.value = rtB.texture; matBlur.uniforms.d.value.set(0, k / rtA.height); renderer.setRenderTarget(rtA); renderer.render(postScene, postCam);
   });
-  quad.material = matFinal; matFinal.uniforms.t.value = rtScene.texture; matFinal.uniforms.b.value = rtA.texture; matFinal.uniforms.uExp.value = s.exposure * live.exposure; matFinal.uniforms.uFade.value = s.fade;
+  quad.material = matFinal; matFinal.uniforms.t.value = rtScene.texture; matFinal.uniforms.b.value = rtA.texture; matFinal.uniforms.uExp.value = s.exposure * live.exposure * (1 - .72 * live.pop); if (starMesh) starMesh.material.color.setScalar(.87 / (1 - .72 * live.pop)); matFinal.uniforms.uFade.value = s.fade;
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 };
 W.ridgeEl = function (x, y, z, az) {                                      // how high the skyline stands in one direction (degrees)
@@ -1338,7 +1342,7 @@ const s = Object.assign({ fade: 1 }, STEPS[0].state);
 let tOff = 0;
 let pendingSnap = false, snapA = 0, snapDur = 1, jumpTo = null;
 /* a change of scene going forward (e.g. into Mourner's Kaddish): the words fade out, THEN the scene dissolves, THEN the new words fade in (Dan 12/13) */
-let cutT = 0, cutI = 0, slideT = 0; const TXT_OUT = .9, TXT_IN = .75;   // seconds; TXT_IN = share of the dissolve before the new words come
+let cutT = 0, cutI = 0, slideT = 0, dimA = 0; const TXT_OUT = .9, TXT_IN = .75;   // seconds; TXT_IN = share of the dissolve before the new words come
 function snapNow() { swayOn(); W.frame(s, now); swayOff(); const c = stage.querySelector('canvas:not(#snap)'); snap.width = c.width; snap.height = c.height; sctx.drawImage(c, 0, 0); snapA = 1; }
 function sceneFor(i) { const st = STEPS[i]; if (!st.anim || st.n !== 'Rock Counting') W.setStones(i > 8 ? 3 : 0);
   W.setFarCamp(i >= CROSSED); W.setStar(st.n === 'Keter Shem Tov' ? 1 : 0); if (st.n !== 'Keter Shem Tov') $('leaf').classList.remove('show'); }
@@ -1347,7 +1351,7 @@ const snap = $('snap'), sctx = snap.getContext('2d');
 function showSlide(id, sa) { document.querySelectorAll('.slide').forEach(x => x.classList.toggle('on', x.id === id)); $('scrim').classList.toggle('on', !!id); stage.style.setProperty('--sa', sa == null ? .5 : sa);
   fitWords(id); }
 /* Words setting: which of the three is on the line (white); the others go above and below in gold */
-const WORDS = { tr: ['gh', 'gt', 'ge', 'Translit'], he: ['gt', 'gh', 'ge', 'Hebrew'], en: ['gh', 'ge', 'gt', 'English'] };   // [above, on the line, below, name]
+const WORDS = { tr: ['gh', 'gt', 'ge', 'Translit'], he: ['gt', 'gh', 'ge', 'Hebrew'] };   // (English on the line was taken out: Dan 12/13)   // [above, on the line, below, name]
 let words = 'tr'; try { words = localStorage.getItem('bshalach.words') || 'tr'; } catch (e) {} if (!WORDS[words]) words = 'tr';
 function setWords(m) { words = m; const [a, o, b, name] = WORDS[m];
   document.querySelectorAll('.nw').forEach(nw => { nw.querySelectorAll(':scope > span').forEach(x => x.classList.remove('ab', 'on', 'be')); nw.querySelector('.' + a).classList.add('ab'); nw.querySelector('.' + o).classList.add('on'); nw.querySelector('.' + b).classList.add('be'); const e = nw.querySelector('.ge'); e.textContent = e.dataset[o === 'ge' ? 'line' : 'full']; });
@@ -1389,6 +1393,8 @@ function frame(ms) {
   if (cutT && now >= cutT) {   // the words have gone: keep a picture of the old scene and dissolve to the new one
     cutT = 0; snapNow(); step = cutI; const st = STEPS[step]; sceneFor(step); label(); history.replaceState(null, '', '#' + (step + 1));
     pendingSnap = true; snapDur = 2.8; jumpTo = st.state; from = Object.assign({}, st.state); to = st.state; dur = 0; t0 = now; animT0 = now + .8; slideT = now + snapDur * TXT_IN; }
+  { const kst = STEPS[step].n === 'Keter Shem Tov' && !cutT; const a = kst ? ease((now - animT0) / 6) : 0;   // darkening follows the zoom in; on leaving it fades with the words
+    dimA += ((kst ? a : 0) - dimA) * Math.min(1, dt * (kst ? 6 : 3)); $('dim').style.opacity = (dimA * .8).toFixed(3); W.live.pop = dimA; }
   if (slideT && now >= slideT) { slideT = 0; showSlide(STEPS[step].slide, STEPS[step].sa); }
   if (pendingSnap) { pendingSnap = false; Object.assign(s, jumpTo); }   // the picture of the old view was kept in go(), exactly as it was on screen
   if (snapA > 0) { snapA = Math.max(0, snapA - dt / snapDur); snap.style.opacity = ease(snapA); }
