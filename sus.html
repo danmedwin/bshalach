@@ -42,6 +42,11 @@
   .clean #credit { display: none; }
   #gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   #bar button.num { min-width: calc(var(--pt)*30); }
+  #bar .scrub { display: flex; align-items: center; gap: calc(var(--pt)*3); height: calc(var(--pt)*38); }
+  #bar .scrub input { width: calc(var(--pt)*240); accent-color: #FFC843; cursor: pointer; }
+  #bar .scrub button { min-width: calc(var(--pt)*22); }
+  #bar .scrub output { font: 600 calc(var(--pt)*10)/1.15 Carlito, Calibri, sans-serif; color: #fff; min-width: calc(var(--pt)*62); text-align: left; font-variant-numeric: tabular-nums; }
+  #bar .scrub output small { display: block; color: rgba(255,217,138,.9); font-size: calc(var(--pt)*9); }
   #bar button.num b { font: 700 calc(var(--pt)*15)/1 Carlito, Calibri, sans-serif; }
   #bar button.he b { font: 700 calc(var(--pt)*17)/1 "David Libre", serif; }
 </style>
@@ -62,6 +67,12 @@
       <button class="he" data-step="0" title="The words (1)"><b>סוס</b><span>Words</span></button>
       <button data-step="1" title="Midway through the change (2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 16c3-8 6 2 9-4s5-4 7-6"/></svg><span>Change</span></button>
       <button data-step="2" title="Horse and rider (3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18h18"/><path d="M6 14l3-4 3 3 3-5 3 3"/></svg><span>Ride</span></button>
+    </div></div><div class="sep"></div>
+    <div class="grp"><i>Step through</i><div class="scrub">
+      <button id="back" title="Back a little (,)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Step through the change">
+      <button id="fwd" title="Forward a little (.)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <output id="when">0.00 s<small>words</small></output>
     </div></div><div class="sep"></div>
     <div class="grp"><i>Horse</i><div class="row">
       <button id="turn" title="Face the other way (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h14l-3-3M20 15H6l3 3"/></svg><span>Turn</span></button>
@@ -398,7 +409,7 @@ function frame() {
   requestAnimationFrame(frame);
   const now = performance.now() / 1000, dt = Math.min(.1, now - last) * st.speed; last = now;
   if (st.playing && st.ready && (st.t < T0 || loaded === srcs.length)) st.t += dt;
-  draw(st.t);
+  draw(st.t); when();
   const sn = stepAt(st.t), c = CAPS[sn], key = sn + c.join('|');
   if (key !== capKey) { const same = capKey.slice(1) === key.slice(1); capKey = key; if (same) { marks(); return; } $('cap').className = c[0] ? '' : 'solo'; $('cap').innerHTML = (c[0] ? '<div class="h">' + c[0] + '</div>' : '') + '<div class="e">' + c[1] + '</div>'; marks(); }
 }
@@ -409,15 +420,26 @@ function marks() {
   $('pp').querySelector('span').textContent = st.playing ? 'Pause' : 'Play';
   $('pp').querySelector('svg').innerHTML = st.playing ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>' : '<path d="M7 4.5v15l12.5-7.5z"/>';
 }
+// Step through (Dan 12/13): drag to any moment; the readout names it ("3.40 s, 52% changed") so a moment can be pointed to
+const SMAX = () => TF + 1.2, scrub = $('scrub');
+function when() {
+  const t = st.t, c = clamp((t - T0) / DUR);
+  $('when').innerHTML = t.toFixed(2) + ' s<small>' + (t < T0 ? 'words' : c < 1 ? Math.round(c * 100) + '% changed' : 'riding') + '</small>';
+  if (document.activeElement !== scrub) scrub.value = Math.round(Math.min(1, t / SMAX()) * 1000);
+}
+scrub.addEventListener('input', () => { st.t = scrub.value / 1000 * SMAX(); st.playing = false; marks(); when(); });
+function nudge(d) { st.t = Math.max(0, Math.min(SMAX(), st.t + d)); st.playing = false; marks(); when(); }
 function go(i) { st.t = [0, T0 + DUR * .5, TF][i]; st.playing = i !== 1; marks(); }   // Change holds still midway, to study
 $('bar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.step != null) go(+b.dataset.step);
   else if (b.id === 'pp') { st.playing = !st.playing; marks(); } else if (b.id === 'again') { st.t = 0; st.playing = true; marks(); }
   else if (b.id === 'slow') { st.speed = st.speed < 1 ? 1 : .5; marks(); } else if (b.id === 'turn') { st.flip = !st.flip; marks(); }
-  else if (b.id === 'ink') { st.ink = (st.ink + 1) % INKS.length; } });
-addEventListener('keydown', e => { const k = e.key.toLowerCase();
+  else if (b.id === 'ink') { st.ink = (st.ink + 1) % INKS.length; }
+  else if (b.id === 'back') nudge(-.05); else if (b.id === 'fwd') nudge(.05); });
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (e.target === scrub && k.startsWith('arrow')) return;   // the slider's own arrows
   if (k === ' ') { e.preventDefault(); st.playing = !st.playing; marks(); } else if (k === 'r') { st.t = 0; st.playing = true; marks(); }
   else if (k >= '1' && k <= '3') go(+k - 1); else if (k === 'g') go(2); else if (k === 'f') { st.flip = !st.flip; marks(); }
+  else if (k === ',') nudge(-.05); else if (k === '.') nudge(.05);
   else if (k === 'c') st.ink = (st.ink + 1) % INKS.length; else if (k === 'h') document.body.classList.toggle('clean');
   else if (k === 'arrowright') go(Math.min(2, stepAt(st.t) + 1)); else if (k === 'arrowleft') go(Math.max(0, stepAt(st.t) - (st.playing ? 0 : 1))); });
 addEventListener('resize', fit);
