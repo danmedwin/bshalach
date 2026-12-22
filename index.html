@@ -813,6 +813,9 @@ void main(){ float u=position.x+.5, v=position.y+.5; vV=v;
   float bulge=(tnoise(vec2(x*.04+uTime*.010,fv*1.6+uSide*5.))-.5)*1.4*sin(3.14159*fv);
   float o=.9*sin(3.14159*fv)*full-.8*pow(smoothstep(.80,1.,fv),2.)*hk-.25*pow(1.-fv,8.)*full+bulge*full;
   o+=(.10*sin(x*.45+uTime*.7+fv*4.)+.05*sin(x*1.3-uTime*1.1+fv*9.))*fv*full;
+  float ragD=1.-smoothstep(35.,90.,abs(x-cameraPosition.x));              // (far off the mesh is too coarse for it: it broke into blocks)
+  float ragH=smoothstep(.0,2.6,mix(-d,crest+rag,fv));                     // only above the trench water: at the waterline it cut the foot into stair-steps
+  o+=ragD*(1.-smoothstep(.35,1.,hk))*smoothstep(.02,.2,full)*((tnoise(vec2(x*.32,uSide*3.+uTime*.25))-.5)*3.4*mix(.25,1.,ragH)+(tnoise(vec2(x*.8,uSide*7.-uTime*.6))-.5)*1.3*ragH);   // while low the edge is torn, not ruled: at 8.5 s the right wall lined up with the eye and drew a hard vertical line (12/21)
   float y=mix(-d,crest+rag,fv), z=op+o;
   y+=endK*sin(3.14159*fv)*(tnoise(vec2(x*.45-uTime*.9,fv*3.+uSide))-.45)*1.3*min(hk*4.,1.);   // tumbling, lumpy, not a ruled ramp
   if(bv>0.){ float zc=z; z=mix(zc,op+3.+crest*3.4*(.85+.3*tnoise(vec2(x*.06,uSide*9.+uTime*.05))),bv); y=(crest+rag)*(1.-pow(bv,1.6))-1.6*bv*bv; }
@@ -910,6 +913,11 @@ void main(){
   vec2 tq=q+vec2(tnoise(q*.31+3.),tnoise(q*.27-5.))*3.;                   // warped, so the torn water never shows the noise grid as squares
   float fineK=1.-smoothstep(.1,.5,length(fwidth(q))*5.);   // the fine octave fades where it would be finer than a pixel (far off it shimmered like frosted glass)
   float tear=tnoise(tq*vec2(.9,1.6)+vec2(uTime*.5,-uTime*2.2))*.55+mix(.225,tnoise(tq*vec2(3.,5.)+vec2(-uTime*.9,-uTime*3.5))*.45,fineK);
+  if(vFace<.5){                                                           // the back slope: foam laid on by the way the surface faces (from above it stretched into streaks like fur, 12/21)
+    vec3 bw=pow(abs(Ng),vec3(4.)); bw/=bw.x+bw.y+bw.z;
+    vec3 bp=vWP+vec3(tnoise(vWP.zy*.31+3.),tnoise(vWP.xz*.27-5.),tnoise(vWP.xy*.29+8.))*2.;
+    #define TORN(a) (tnoise((a)*.9+uTime*.35)*.55+mix(.225,tnoise((a)*3.2-uTime*.6)*.45,fineK))
+    tear=TORN(bp.zy)*bw.x+TORN(bp.xz)*bw.y+TORN(bp.xy)*bw.z; }
   float wild=smoothstep(.15,.7,vYoung+(tear-.5)*.8)*(.25+.75*smoothstep(.42,.72,tear))*smoothstep(.02,.3,vYoung);   // clumps of white with dark water between (evenly pale it read as a flat curtain across the end of the cut, Dan 12/13)
   col*=1.-.35*smoothstep(.05,.5,vYoung)*vFace*(1.-smoothstep(.4,.7,tear));   // the torn water between the clumps: deep and dark
   foam=max(foam,wild*mix(.55,.60,vFace));                                  // while young the back is churned white too, not a dark ribbon on the sea
@@ -1185,7 +1193,8 @@ void main(){
   vec3 p; float sz;
   if(aSeed.z<.62){                                                        // blown back off the lip
     p=vec3(x-ph*(4.+10.*uWind)+yg*ph*2.,crest+.2+ph*(.8+2.5*yg*aSeed.y),side*(op-2.6*hk+ph*(1.5+1.5*aSeed.y+3.*yg)));   // torn off downwind with the east wind (toward us, like the reeds): low and streaming, not steam plumes
-    sz=.9+2.2*ph+2.6*yg*ph; vA=.13*sin(3.14159*ph)*max(hk,yg*1.35);
+    sz=.5+1.3*ph+1.6*yg*ph;                                               // finer, in gusts, thinning with distance: it piled up into steam plumes along the crests (12/21)
+    vA=.13*sin(3.14159*ph)*max(hk,yg*1.35)*mix(1.,.22,smoothstep(12.,90.,length(vec3(x,crest,side*op)-cameraPosition)))*smoothstep(.25,.7,tnoise(vec2(x*.22-uTime*.5,side*4.)));
   } else if(aSeed.z<.70){                                                 // little splashes where the water running down the wall hits the sand
     float fl=-seaDepth(seaT(vec3(x,0.,0.)));                              // (was splashes: they read as jumping dots) a dense, low mist right on the seam
     float xj=x+(tnoise(vec2(aSeed.w*53.,floor(aSeed.w+uTime*.08)*5.))-.5)*5.;
